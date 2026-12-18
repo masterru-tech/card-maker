@@ -76,6 +76,25 @@ canvas.dragging{cursor:grabbing}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.preview-panel{position:static;grid-row:1}.canvas-wrap{max-width:620px}}
 @media(max-width:520px){.app{padding:14px 10px 32px}h1{font-size:23px}.panel,.pro-panel{padding:14px}.preview-actions{grid-template-columns:1fr}.preview-actions .btn{min-height:50px}.code-row{grid-template-columns:1fr}.editor-buttons{grid-template-columns:1fr 1fr}.align-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+    m[i].l=1*new Date();
+    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+    ym(115198554, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:true
+    });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115198554" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
 </head>
 <body>
 <main class="app">
@@ -206,6 +225,7 @@ function sha256(message){
 }
 
 const STORAGE_KEY="card_constructor_data_v2",FREE_LIMIT=3,PRO_DURATION=30*86400000;
+function trackGoal(name){if(typeof window.ym==="function"){window.ym(115198554,"reachGoal",name)}}
 function readStorage(){let d={};try{d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){}return{usedCount:Math.max(0,Math.min(3,Number(d.usedCount)||0)),proUntil:Math.max(0,Number(d.proUntil)||0),usedHashes:Array.isArray(d.usedHashes)?d.usedHashes:[]}}
 let storageData=readStorage();
 function saveStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(storageData))}catch(e){console.warn("Не удалось сохранить данные",e)}}
@@ -265,11 +285,12 @@ function endDrag(e){if(!draggingBlock)return;if(e&&activePointerId!==null&&e.poi
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);canvas.addEventListener("lostpointercapture",endDrag);
 function updateSubscription(){let el=$("subscriptionStatus");if(isPro()){let days=Math.ceil((storageData.proUntil-Date.now())/86400000);el.textContent=`Pro активен до ${new Date(storageData.proUntil).toLocaleDateString("ru-RU")} (осталось ${days} дней)`;el.className="subscription-status active"}else if(storageData.proUntil>0){el.textContent="Подписка истекла. Активируйте новый код Pro.";el.className="subscription-status expired"}else{el.textContent="Pro не активирован.";el.className="subscription-status"}}
 function updateUI(){let pro=isPro();if(wasPro&&!pro){previewReady=false;render()}wasPro=pro;let lock=!pro&&remaining()===0&&!previewReady;canvasWrap.classList.toggle("locked",lock);canvasWrap.classList.toggle("focus-blur",!pageHasFocus);$("downloadBtn").disabled=!pro&&!previewReady;$("createBtn").disabled=!pro&&remaining()===0;$("createBtn").textContent=pro?"Создать карточку":remaining()>0?`Создать карточку (осталось ${remaining()} из 3)`:"Бесплатный лимит исчерпан";$("remainingText").textContent=pro?"Pro: безлимитное создание карточек":`Бесплатно осталось: ${remaining()} из 3`;$("mainStatus").textContent=pro?"Pro активен":"Бесплатный режим";$("mainStatus").classList.toggle("pro",pro);updateSubscription()}
-function createCard(){if(!pageHasFocus)return;if(!isPro()){if(remaining()<=0)return;storageData.usedCount=Math.min(3,storageData.usedCount+1);saveStorage()}previewReady=true;snapLines={x:[],y:[]};render();updateUI()}
-function download(){if(!pageHasFocus)return;if(!isPro()&&!previewReady){alert("Сначала нажмите «Создать карточку».");return}render();let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);try{let url=canvas.toDataURL("image/png");if(ios){$("iosModal").classList.add("show");let win=window.open();if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}return}let a=document.createElement("a");a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";a.href=url;document.body.appendChild(a);a.click();a.remove()}catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}}
-function activate(){let code=$("proCodeInput").value.trim().toUpperCase();if(!code)return message("Неверный код.","error");let hash=sha256(code);if(!VALID_HASHES.includes(hash))return message("Неверный код.","error");if(storageData.usedHashes.includes(hash))return message("Код уже использован.","error");storageData.usedHashes.push(hash);storageData.proUntil=Date.now()+PRO_DURATION;saveStorage();wasPro=true;previewReady=true;$("proCodeInput").value="";message("Pro успешно активирован на 30 дней!","success");render();updateUI()}
+function createCard(){if(!pageHasFocus)return;if(!isPro()){if(remaining()<=0){trackGoal("limit_reached");return}storageData.usedCount=Math.min(3,storageData.usedCount+1);saveStorage()}previewReady=true;snapLines={x:[],y:[]};render();updateUI();trackGoal("create_card");if(!isPro()&&remaining()===0)trackGoal("limit_reached")}
+function download(){if(!pageHasFocus)return;if(!isPro()&&!previewReady){alert("Сначала нажмите «Создать карточку».");return}render();let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);try{let url=canvas.toDataURL("image/png");if(ios){$("iosModal").classList.add("show");let win=window.open();if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}trackGoal("download_png");return}let a=document.createElement("a");a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";a.href=url;document.body.appendChild(a);a.click();a.remove();trackGoal("download_png")}catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}}
+function activate(){let code=$("proCodeInput").value.trim().toUpperCase();if(!code)return message("Неверный код.","error");let hash=sha256(code);if(!VALID_HASHES.includes(hash))return message("Неверный код.","error");if(storageData.usedHashes.includes(hash))return message("Код уже использован.","error");storageData.usedHashes.push(hash);storageData.proUntil=Date.now()+PRO_DURATION;saveStorage();trackGoal("pro_activated");wasPro=true;previewReady=true;$("proCodeInput").value="";message("Pro успешно активирован на 30 дней!","success");render();updateUI()}
 function message(t,c){$("codeMessage").textContent=t;$("codeMessage").className="message "+c}
-$("addTextBtn").addEventListener("click",addText);$("resetPositionsBtn").addEventListener("click",resetLayout);$("resetLayoutBtn").addEventListener("click",resetLayout);$("squareBtn").addEventListener("click",()=>setFormat("square"));$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));$("createBtn").addEventListener("click",createCard);$("downloadBtn").addEventListener("click",download);$("activateBtn").addEventListener("click",activate);$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
+$("addTextBtn").addEventListener("click",addText);$("resetPositionsBtn").addEventListener("click",resetLayout);$("resetLayoutBtn").addEventListener("click",resetLayout);$("squareBtn").addEventListener("click",()=>setFormat("square"));$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));$("createBtn").addEventListener("click",createCard);$("downloadBtn").addEventListener("click",download);$("activateBtn").addEventListener("click",activate);
+document.querySelector(".buy-link").addEventListener("click",()=>trackGoal("click_buy"));$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
 document.querySelectorAll("[data-align]").forEach(btn=>btn.addEventListener("click",()=>applyAlign(btn.dataset.align)));
 $("centerCanvasBtn").addEventListener("click",()=>{let b=needActive();if(!b)return;let q=bounds(b);b.x=(canvas.width-q.w)/2;b.y=(canvas.height-q.h)/2;clampBlock(b);markDirty();selectBlock(b.id)});
 $("allCenterBtn").addEventListener("click",()=>alignAll("center"));$("allLeftBtn").addEventListener("click",()=>alignAll("left"));$("allRightBtn").addEventListener("click",()=>alignAll("right"));$("distributeBtn").addEventListener("click",distribute);
