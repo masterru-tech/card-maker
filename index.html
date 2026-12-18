@@ -1,1195 +1,285 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f6fb">
 <title>Конструктор карточек</title>
-
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#f4f6fb;color:#172033}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea{user-select:text;-webkit-user-select:text}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.app{width:min(1450px,100%);margin:auto;padding:24px 20px 50px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
-.brand h1{margin:0 0 6px;font-size:27px}
-.brand p{margin:0;color:#7b8498;font-size:13px}
-.status{padding:10px 15px;border-radius:12px;background:#e9edf5;color:#4c5870;font-size:13px;font-weight:700}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{width:min(1500px,100%);margin:auto;padding:22px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 5px}header p{margin:0;color:#7b8498;font-size:13px}
+.status{padding:10px 14px;border-radius:12px;background:#e9edf5;font-size:13px;font-weight:700}
 .status.pro{background:#dff8eb;color:#116b46}
-.layout{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
-.panel,.pro-panel{background:white;border:1px solid #e8ebf2;border-radius:18px;padding:20px;box-shadow:0 8px 30px rgba(25,39,70,.045)}
-.panel h2,.pro-panel h2{margin:0 0 16px;font-size:19px}
-.section-title{font-size:14px;font-weight:800;margin:22px 0 12px;color:#36415a}
-.format-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
-.format-switch button{padding:11px;border:1px solid #dfe4ed;border-radius:10px;background:#f8f9fc;color:#657087;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(330px,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.panel,.pro-panel{background:white;border:1px solid #e8ebf2;border-radius:17px;padding:18px;box-shadow:0 8px 28px #1927460b}
+.panel h2,.pro-panel h2{margin:0 0 15px;font-size:19px}
+.section-title{font-size:14px;font-weight:800;margin:20px 0 11px;color:#36415a}
+.format-switch,.two-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.format-switch button,.soft-button{padding:11px;border:1px solid #dfe4ed;border-radius:10px;background:#f8f9fc;color:#657087;font-weight:700}
 .format-switch button.active{background:#edf0ff;color:#4658e8;border-color:#aab4ff}
-.field{margin-bottom:13px}
-.field label,.block-field label{display:block;margin-bottom:6px;color:#657087;font-size:12px;font-weight:700}
-.field input,.field textarea,.block-field input,.block-field textarea{display:block;width:100%;padding:10px 12px;border:1px solid #dfe4ed;border-radius:10px;background:#fbfcfe;color:#172033;outline:none}
-.field textarea,.block-field textarea{min-height:60px;resize:vertical}
-.field input:focus,.field textarea:focus,.block-field input:focus,.block-field textarea:focus{border-color:#6b7cff;box-shadow:0 0 0 3px rgba(107,124,255,.1)}
-.field input[type=color],.block-field input[type=color]{height:40px;padding:4px;cursor:pointer}
-.field input[type=file]{font-size:12px}
-.field input[type=range],.block-field input[type=range]{padding:0;accent-color:#596cff}
-.gradient-list{display:flex;gap:9px;flex-wrap:wrap}
-.gradient-option{width:39px;height:39px;border:3px solid white;border-radius:10px;box-shadow:0 0 0 1px #dce1eb}
-.gradient-option.active{box-shadow:0 0 0 2px #596cff}
-.block-list{display:flex;flex-direction:column;gap:12px}
-.block-card{border:1px solid #e5e9f1;border-radius:13px;padding:13px;background:#fbfcff}
-.block-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.block-card-header strong{font-size:14px}
-.visibility-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#657087}
-.visibility-label input,.bold-label input{accent-color:#596cff}
-.block-field{margin-bottom:10px}
-.block-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.block-field input[type=number]{padding:9px}
-.block-field input[type=range]{width:100%}
-.block-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bold-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#657087}
-.delete-btn{border:0;background:#fff0f0;color:#c33b3b;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
-.btn{padding:13px 15px;border:0;border-radius:11px;font-size:13px;font-weight:800;transition:transform .15s,opacity .15s}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:#596cff;color:white}
-.btn-primary:hover{background:#4658ed}
-.btn-dark{background:#172033;color:white}
-.btn-green{background:#13a66b;color:white}
-.btn-light{background:#eef1f7;color:#46516a}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.full{width:100%}
-.editor-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.preview-panel{position:sticky;top:14px}
-.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-.preview-head h2{margin:0}
-.preview-size{font-size:12px;color:#929bad;font-weight:700}
-.canvas-wrap{position:relative;width:100%;max-width:680px;margin:auto;overflow:hidden;border-radius:13px;background:#e9edf4;box-shadow:0 5px 22px rgba(20,30,55,.12)}
+.field{margin-bottom:12px}.field label,.block-field label{display:block;margin-bottom:6px;color:#657087;font-size:12px;font-weight:700}
+.field input,.field textarea,.block-field input,.block-field textarea{width:100%;padding:10px 11px;border:1px solid #dfe4ed;border-radius:9px;background:#fbfcfe;color:#172033;outline:none}
+.field input[type=color],.block-field input[type=color]{height:40px;padding:4px}.field input[type=range],.block-field input[type=range]{padding:0;accent-color:#596cff}
+.gradient-list{display:flex;gap:9px;flex-wrap:wrap}.gradient-option{width:38px;height:38px;border:3px solid white;border-radius:10px;box-shadow:0 0 0 1px #dce1eb}.gradient-option.active{box-shadow:0 0 0 2px #596cff}
+.block-list{display:flex;flex-direction:column;gap:10px}
+.block-card{border:1px solid #e5e9f1;border-radius:12px;padding:12px;background:#fbfcff}
+.block-card.selected{border:2px solid #596cff;background:#f1f3ff;box-shadow:0 0 0 3px #596cff18}
+.block-card-header,.block-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.block-card-header{margin-bottom:10px}.block-card-header strong{font-size:14px}
+.visibility-label,.bold-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#657087}
+input[type=checkbox]{accent-color:#596cff}
+.block-field{margin-bottom:9px}.block-field textarea{min-height:55px;resize:vertical}
+.block-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.block-bottom{margin-top:5px}.delete-btn{border:0;background:#fff0f0;color:#c33b3b;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
+.btn{min-height:46px;padding:12px 14px;border:0;border-radius:10px;font-size:13px;font-weight:800;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.98)}.btn-primary{background:#596cff;color:white}.btn-dark{background:#172033;color:white}.btn-green{background:#13a66b;color:white}.btn-light{background:#eef1f7;color:#46516a}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.full{width:100%}
+.editor-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.align-panel{margin-top:16px;padding:13px;border:1px solid #e5e9f1;border-radius:13px;background:#fbfcff}
+.align-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:14px;margin-bottom:10px}
+.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.align-grid .btn{min-height:48px;padding:8px 5px;font-size:12px;background:#eef1f8;color:#35415b}
+.align-grid .btn:hover{background:#e2e7f3}
+.align-wide{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.align-wide .btn{min-height:48px;font-size:12px}
+.align-hint{font-size:12px;color:#8a93a5;line-height:1.4;margin:9px 0 0}
+.guide-options{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.guide-options label{display:flex;align-items:center;gap:6px;font-size:12px;color:#667187}
+.preview-panel{position:sticky;top:12px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.preview-head h2{margin:0}.preview-size{font-size:12px;color:#929bad;font-weight:700}
+.canvas-wrap{position:relative;width:100%;max-width:680px;margin:auto;overflow:hidden;border-radius:13px;background:#e9edf4;box-shadow:0 5px 22px #141e371f}
 canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
 canvas.dragging{cursor:grabbing}
 .canvas-wrap.locked canvas{filter:blur(14px)}
-.canvas-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px;text-align:center;background:rgba(241,244,250,.8);backdrop-filter:blur(3px);z-index:5}
-.canvas-wrap.locked .lock-overlay{display:flex}
 .canvas-wrap.focus-blur canvas{filter:blur(16px)}
-.canvas-wrap.focus-blur .focus-overlay{display:flex}
-.overlay-content{max-width:310px}
-.overlay-icon{font-size:38px;margin-bottom:10px}
-.overlay-content strong{display:block;font-size:19px;margin-bottom:8px}
-.overlay-content span{display:block;font-size:13px;color:#68748b;line-height:1.5}
-.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.remaining{text-align:center;margin-top:11px;font-size:13px;font-weight:700;color:#778197}
-.pro-panel{margin-top:20px}
-.pro-description{margin:-7px 0 15px;color:#788196;font-size:13px;line-height:1.5}
-.buy-link{display:block;padding:14px;border-radius:11px;background:#172033;color:white;text-decoration:none;text-align:center;font-size:14px;font-weight:800;margin-bottom:16px}
-.code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
-.code-row input{min-width:0;padding:12px;border:1px solid #dfe4ed;border-radius:10px;text-transform:uppercase;outline:none}
-.message{min-height:18px;margin-top:10px;font-size:13px}
-.message.error{color:#d34242}
-.message.success{color:#138052}
-.subscription-status{margin-top:10px;font-size:13px;color:#68748b;line-height:1.5}
-.subscription-status.active{color:#138052;font-weight:700}
-.subscription-status.expired{color:#d34242;font-weight:700}
-.small-note{margin-top:12px;color:#9aa2b1;font-size:11px;line-height:1.5}
-.modal-backdrop{position:fixed;inset:0;background:rgba(12,19,35,.65);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
-.modal-backdrop.show{display:flex}
-.modal{width:min(420px,100%);background:white;border-radius:18px;padding:23px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
-.modal h3{margin:0 0 10px}
-.modal p{color:#69758b;font-size:14px;line-height:1.55}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.preview-panel{position:static;grid-row:1}.canvas-wrap{max-width:600px}}
-@media(max-width:520px){.app{padding:16px 11px 35px}.brand h1{font-size:23px}.panel,.pro-panel{padding:15px;border-radius:15px}.preview-actions{grid-template-columns:1fr}.preview-actions .btn{min-height:49px}.code-row{grid-template-columns:1fr}.code-row .btn{min-height:47px}.editor-buttons{grid-template-columns:1fr 1fr}}
+.canvas-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:#f1f4facc;backdrop-filter:blur(3px);z-index:5}
+.canvas-wrap.locked .lock-overlay,.canvas-wrap.focus-blur .focus-overlay{display:flex}
+.overlay-content{max-width:310px}.overlay-icon{font-size:38px;margin-bottom:10px}
+.overlay-content strong{display:block;font-size:19px;margin-bottom:8px}.overlay-content span{font-size:13px;color:#68748b;line-height:1.5}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.remaining{text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:#778197}
+.pro-panel{margin-top:18px}.pro-description{margin:-6px 0 14px;color:#788196;font-size:13px;line-height:1.5}
+.buy-link{display:block;padding:14px;border-radius:10px;background:#172033;color:white;text-decoration:none;text-align:center;font-size:14px;font-weight:800;margin-bottom:15px}
+.code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.code-row input{min-width:0;padding:12px;border:1px solid #dfe4ed;border-radius:10px;text-transform:uppercase}
+.message{min-height:18px;margin-top:9px;font-size:13px}.error{color:#d34242}.success{color:#138052}
+.subscription-status{margin-top:8px;font-size:13px;color:#68748b}.subscription-status.active{color:#138052;font-weight:700}.subscription-status.expired{color:#d34242;font-weight:700}
+.small-note{margin-top:10px;color:#9aa2b1;font-size:11px;line-height:1.5}
+.modal-backdrop{position:fixed;inset:0;background:#0c1323a6;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.show{display:flex}.modal{width:min(420px,100%);background:white;border-radius:17px;padding:22px;text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview-panel{position:static;grid-row:1}.canvas-wrap{max-width:620px}}
+@media(max-width:520px){.app{padding:14px 10px 32px}h1{font-size:23px}.panel,.pro-panel{padding:14px}.preview-actions{grid-template-columns:1fr}.preview-actions .btn{min-height:50px}.code-row{grid-template-columns:1fr}.editor-buttons{grid-template-columns:1fr 1fr}.align-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-
 <body>
 <main class="app">
-  <header class="topbar">
-    <div class="brand">
-      <h1>Конструктор карточек</h1>
-      <p>Создавай изображения для своих товаров</p>
-    </div>
-    <div class="status" id="mainStatus">Бесплатный режим</div>
-  </header>
+<header>
+ <div><h1>Конструктор карточек</h1><p>Создавай изображения для своих товаров</p></div>
+ <div class="status" id="mainStatus">Бесплатный режим</div>
+</header>
+<div class="layout">
+<section class="panel">
+ <h2>Редактор карточки</h2>
+ <div class="format-switch">
+  <button type="button" class="active" id="squareBtn">1:1 Квадрат</button>
+  <button type="button" id="verticalBtn">3:4 Вертикальная</button>
+ </div>
+ <div class="section-title">Текстовые блоки</div>
+ <div class="block-list" id="blockList"></div>
+ <div class="editor-buttons">
+  <button type="button" class="btn btn-primary" id="addTextBtn">+ Добавить текст</button>
+  <button type="button" class="btn btn-light" id="resetPositionsBtn">Сбросить раскладку</button>
+ </div>
 
-  <div class="layout">
-    <section class="panel">
-      <h2>Редактор карточки</h2>
-
-      <div class="format-switch">
-        <button type="button" class="active" id="squareBtn">1:1 Квадрат</button>
-        <button type="button" id="verticalBtn">3:4 Вертикальная</button>
-      </div>
-
-      <div class="section-title">Текстовые блоки</div>
-      <div class="block-list" id="blockList"></div>
-
-      <div class="editor-buttons">
-        <button type="button" class="btn btn-primary" id="addTextBtn">+ Добавить текст</button>
-        <button type="button" class="btn btn-light" id="resetPositionsBtn">Сбросить расположение</button>
-      </div>
-
-      <div class="section-title">Фон карточки</div>
-
-      <div class="field">
-        <label>Готовые градиенты</label>
-        <div class="gradient-list">
-          <button type="button" class="gradient-option active" data-gradient="0" style="background:linear-gradient(135deg,#596cff,#a64bff)" aria-label="Фиолетовый"></button>
-          <button type="button" class="gradient-option" data-gradient="1" style="background:linear-gradient(135deg,#ff784f,#ffbd59)" aria-label="Оранжевый"></button>
-          <button type="button" class="gradient-option" data-gradient="2" style="background:linear-gradient(135deg,#102c45,#168c91)" aria-label="Морской"></button>
-          <button type="button" class="gradient-option" data-gradient="3" style="background:linear-gradient(135deg,#202020,#606060)" aria-label="Серый"></button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="bgColorInput">Однотонный фон</label>
-        <input id="bgColorInput" type="color" value="#596cff">
-      </div>
-
-      <div class="field">
-        <label for="imageInput">Загрузить фоновое изображение</label>
-        <input id="imageInput" type="file" accept="image/*">
-        <div style="font-size:11px;color:#929bad;margin-top:5px">Изображение заполнит всю область карточки.</div>
-      </div>
-    </section>
-
-    <section class="panel preview-panel">
-      <div class="preview-head">
-        <h2>Предпросмотр</h2>
-        <span class="preview-size" id="previewSize">1080 × 1080</span>
-      </div>
-
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="cardCanvas" width="1080" height="1080"></canvas>
-
-        <div class="canvas-overlay lock-overlay">
-          <div class="overlay-content">
-            <div class="overlay-icon">🔒</div>
-            <strong>Бесплатный лимит исчерпан</strong>
-            <span>Активируйте Pro, чтобы продолжить создавать и скачивать карточки.</span>
-          </div>
-        </div>
-
-        <div class="canvas-overlay focus-overlay">
-          <div class="overlay-content">
-            <div class="overlay-icon">👀</div>
-            <strong>Вернитесь на страницу</strong>
-            <span>Предпросмотр временно скрыт.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="preview-actions">
-        <button type="button" class="btn btn-primary" id="createBtn">Создать карточку</button>
-        <button type="button" class="btn btn-dark" id="downloadBtn" disabled>Скачать PNG</button>
-      </div>
-
-      <div class="remaining" id="remainingText">Бесплатно осталось: 3 из 3</div>
-    </section>
+ <div class="align-panel">
+  <div class="align-heading"><span>Выравнивание выбранного блока</span></div>
+  <div class="align-grid">
+   <button class="btn" data-align="left">По левому краю</button>
+   <button class="btn" data-align="centerX">По центру X</button>
+   <button class="btn" data-align="right">По правому краю</button>
+   <button class="btn" data-align="top">По верху</button>
+   <button class="btn" data-align="centerY">По середине Y</button>
+   <button class="btn" data-align="bottom">По низу</button>
   </div>
+  <div class="align-wide">
+   <button class="btn btn-primary" id="centerCanvasBtn">Центрировать по холсту</button>
+   <button class="btn btn-light" id="resetLayoutBtn">Сбросить раскладку</button>
+  </div>
+  <div class="align-hint" id="alignHint">Выберите блок на карточке или в списке.</div>
+  <div class="section-title" style="margin:15px 0 9px">Выравнивание всех блоков</div>
+  <div class="align-wide">
+   <button class="btn btn-light" id="allCenterBtn">Все по центру (X)</button>
+   <button class="btn btn-light" id="allLeftBtn">Все по левому краю</button>
+   <button class="btn btn-light" id="allRightBtn">Все по правому краю</button>
+   <button class="btn btn-light" id="distributeBtn">Распределить по вертикали</button>
+  </div>
+  <div class="guide-options">
+   <label><input type="checkbox" id="showGuides" checked> Показать направляющие</label>
+   <label><input type="checkbox" id="showGrid"> Показать сетку (3×3)</label>
+   <label><input type="checkbox" id="snapGrid"> Привязывать к сетке</label>
+   <label><input type="checkbox" id="disableSnap"> Отключить привязку</label>
+  </div>
+ </div>
 
-  <section class="pro-panel">
-    <h2>Открыть полный доступ</h2>
-    <p class="pro-description">Pro открывает безлимитное создание карточек на 30 дней.</p>
+ <div class="section-title">Фон карточки</div>
+ <div class="field"><label>Готовые градиенты</label>
+  <div class="gradient-list">
+   <button class="gradient-option active" data-gradient="0" style="background:linear-gradient(135deg,#596cff,#a64bff)" aria-label="Фиолетовый"></button>
+   <button class="gradient-option" data-gradient="1" style="background:linear-gradient(135deg,#ff784f,#ffbd59)" aria-label="Оранжевый"></button>
+   <button class="gradient-option" data-gradient="2" style="background:linear-gradient(135deg,#102c45,#168c91)" aria-label="Морской"></button>
+   <button class="gradient-option" data-gradient="3" style="background:linear-gradient(135deg,#202020,#606060)" aria-label="Серый"></button>
+  </div>
+ </div>
+ <div class="field"><label for="bgColorInput">Однотонный фон</label><input id="bgColorInput" type="color" value="#596cff"></div>
+ <div class="field"><label for="imageInput">Загрузить фоновое изображение</label><input id="imageInput" type="file" accept="image/*"></div>
+</section>
 
-    <a class="buy-link" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">
-      Купить Pro — 490 ₽/мес
-    </a>
+<section class="panel preview-panel">
+ <div class="preview-head"><h2>Предпросмотр</h2><span class="preview-size" id="previewSize">1080 × 1080</span></div>
+ <div class="canvas-wrap" id="canvasWrap">
+  <canvas id="cardCanvas" width="1080" height="1080"></canvas>
+  <div class="canvas-overlay lock-overlay"><div class="overlay-content"><div class="overlay-icon">🔒</div><strong>Бесплатный лимит исчерпан</strong><span>Активируйте Pro, чтобы продолжить создавать и скачивать карточки.</span></div></div>
+  <div class="canvas-overlay focus-overlay"><div class="overlay-content"><div class="overlay-icon">👀</div><strong>Вернитесь на страницу</strong><span>Предпросмотр временно скрыт.</span></div></div>
+ </div>
+ <div class="preview-actions">
+  <button class="btn btn-primary" id="createBtn">Создать карточку</button>
+  <button class="btn btn-dark" id="downloadBtn" disabled>Скачать PNG</button>
+ </div>
+ <div class="remaining" id="remainingText">Бесплатно осталось: 3 из 3</div>
+</section>
+</div>
 
-    <div class="field" style="margin-bottom:0">
-      <label for="proCodeInput">Ввести код Pro</label>
-      <div class="code-row">
-        <input id="proCodeInput" type="text" placeholder="CARD-2026-XXXX" maxlength="14" autocomplete="off" spellcheck="false">
-        <button type="button" class="btn btn-green" id="activateBtn">Активировать</button>
-      </div>
-    </div>
-
-    <div class="message" id="codeMessage" aria-live="polite"></div>
-    <div class="subscription-status" id="subscriptionStatus"></div>
-    <div class="small-note">Каждый код можно активировать только один раз в данном браузере. Подписка действует 30 дней с момента активации.</div>
-  </section>
+<section class="pro-panel">
+ <h2>Открыть полный доступ</h2>
+ <p class="pro-description">Pro открывает безлимитное создание карточек на 30 дней.</p>
+ <a class="buy-link" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">Купить Pro — 490 ₽/мес</a>
+ <div class="field" style="margin-bottom:0"><label for="proCodeInput">Ввести код Pro</label>
+  <div class="code-row"><input id="proCodeInput" type="text" placeholder="CARD-2026-XXXX" maxlength="14" autocomplete="off" spellcheck="false"><button class="btn btn-green" id="activateBtn">Активировать</button></div>
+ </div>
+ <div class="message" id="codeMessage" aria-live="polite"></div>
+ <div class="subscription-status" id="subscriptionStatus"></div>
+ <div class="small-note">Каждый код можно активировать только один раз в данном браузере. Подписка действует 30 дней с момента активации.</div>
+</section>
 </main>
 
-<div class="modal-backdrop" id="iosModal">
-  <div class="modal">
-    <h3>Сохранение изображения на iPhone</h3>
-    <p>Изображение откроется в отдельной вкладке. Нажмите на него и удерживайте палец, затем выберите «Сохранить в Фото».</p>
-    <button class="btn btn-primary full" id="closeModalBtn">Понятно</button>
-  </div>
-</div>
+<div class="modal-backdrop" id="iosModal"><div class="modal"><h3>Сохранение изображения на iPhone</h3><p>Изображение откроется в отдельной вкладке. Нажмите на него и удерживайте палец, затем выберите «Сохранить в Фото».</p><button class="btn btn-primary full" id="closeModalBtn">Понятно</button></div></div>
 
 <script>
 "use strict";
-
-// =====================================================
-// SHA-256 ХЭШИ 30 КОДОВ
-// =====================================================
-
-const VALID_HASHES = [
-"ca0d928c20fafd926bf84fc53122eac7981346c1b0b1a9100d6ede2463383516",
-"ac067398f950caac9e8ea251567fed39b162318480f985e74615b21581b42fc3",
-"19e9e410765f9c13eaf64473a4ab6a06b4501f39d6361e047a75e416b83592ce",
-"70c4ed51a1f2d9c1a3c9ece2ada68c118c4745ef93b82da18172ae9c666d189a",
-"ce82251636441ab974726412becd428aab29a76155fa82899d52cc64fffe360d",
-"cd51a980c862ef9a89274b0c3e5b7b7b3320ea01fe81160d42600464ba3034ba",
-"55f4b53767326bbe6490b67360d58c7ff6b8c5c5c7bd54b03b748313cf9b71c5",
-"fb942c310c93c87c917a4d982ff358cfe5463d0441a30a2eb13df896bb9ba9b6",
-"a10efe540cd2e8ef23e5459a402ffd749e735719580d8b7b3acd4b2cb84e108e",
-"97246a7c778e5776ae37cba0f0dc2da36efa4f71f256b4e4c1bd2bb117524a00",
-"bed24dadf3036e930cf0e0697082705604dee4018052a6523a1a434378af27f8",
-"2cf16fa567fd57ea3603dc2688e42e45aef2f884129e27d2e0c69f7b587c2ba9",
-"aa2442ceff65aa808187efdbd9fdb8634606fe2f89bfea0c9535dff7993e9564",
-"629e49d8900b23baf690f806ce30ad52883c72980e45d9c20371c2279cdb22dc",
-"fe2afc7ae668ca3382ee576e813c122496004b4b66f74b4ed645068a70ffc396",
-"2565932d655eb1d28bd3a7c4251b31e7d0de518b0e1769d495a13ed490bd5cf7",
-"933ae521be9cdbcd585a70233421786a796d4499cb8cc03effc05b4eb5d84d4b",
-"f3afad449f2f73d22621d0161ffb93d960029d16f4bd3a0bf4e7a516f4465e65",
-"1e00693b5e701a79fad157aaa5bdab480444f7bbb09efcf6cccf264f54bb4e3f",
-"6e61fea79087dc0c1af68542985d6c4946bad94a86ecb0e14386c0b681ede6de",
-"adae2a2a854c591bb05537148e4a232c0fc72a22cf3d66418fdbcbf108383cd6",
-"4bd07509dabd7ad2d4a44f7516355e14cc07536839cefca4864101549b51534a",
-"33fd9cbf440f42a8c7644067ef3e0d22252662d556b667d72bc277a308ca18d0",
-"29b082b3807e32ba383d4ba87d45a8ed9e909c17c11b90309cb1499988722450",
-"5effe846426e0aebc87c114f38d59a5ebeddd395e1c1606f1c74597cd81e7f38",
-"c567c7c7537d963dc7b2b4a3d014b19992cbccc86f8d698a1616b333bbbaf4a6",
-"c9464858d43a3fbc6f8df0dd644716340c6045637398bcd0d22d8dd818dc0e8e",
-"6c88b31d1c030ba1ce6b894a2f6389ab1cfec5c13f266b0c4f97d1d2e7021c8e",
-"b6d130630a34728259d4baf6ec18fcadbc7964e8af41657bf85bc0ef3d080dc5",
-"7dd8dd204f5fd155b580fe8a096b1572d06e09f4b28aa397a486c106d3d13c93"
+const VALID_HASHES=[
+"ca0d928c20fafd926bf84fc53122eac7981346c1b0b1a9100d6ede2463383516","ac067398f950caac9e8ea251567fed39b162318480f985e74615b21581b42fc3",
+"19e9e410765f9c13eaf64473a4ab6a06b4501f39d6361e047a75e416b83592ce","70c4ed51a1f2d9c1a3c9ece2ada68c118c4745ef93b82da18172ae9c666d189a",
+"ce82251636441ab974726412becd428aab29a76155fa82899d52cc64fffe360d","cd51a980c862ef9a89274b0c3e5b7b7b3320ea01fe81160d42600464ba3034ba",
+"55f4b53767326bbe6490b67360d58c7ff6b8c5c5c7bd54b03b748313cf9b71c5","fb942c310c93c87c917a4d982ff358cfe5463d0441a30a2eb13df896bb9ba9b6",
+"a10efe540cd2e8ef23e5459a402ffd749e735719580d8b7b3acd4b2cb84e108e","97246a7c778e5776ae37cba0f0dc2da36efa4f71f256b4e4c1bd2bb117524a00",
+"bed24dadf3036e930cf0e0697082705604dee4018052a6523a1a434378af27f8","2cf16fa567fd57ea3603dc2688e42e45aef2f884129e27d2e0c69f7b587c2ba9",
+"aa2442ceff65aa808187efdbd9fdb8634606fe2f89bfea0c9535dff7993e9564","629e49d8900b23baf690f806ce30ad52883c72980e45d9c20371c2279cdb22dc",
+"fe2afc7ae668ca3382ee576e813c122496004b4b66f74b4ed645068a70ffc396","2565932d655eb1d28bd3a7c4251b31e7d0de518b0e1769d495a13ed490bd5cf7",
+"933ae521be9cdbcd585a70233421786a796d4499cb8cc03effc05b4eb5d84d4b","f3afad449f2f73d22621d0161ffb93d960029d16f4bd3a0bf4e7a516f4465e65",
+"1e00693b5e701a79fad157aaa5bdab480444f7bbb09efcf6cccf264f54bb4e3f","6e61fea79087dc0c1af68542985d6c4946bad94a86ecb0e14386c0b681ede6de",
+"adae2a2a854c591bb05537148e4a232c0fc72a22cf3d66418fdbcbf108383cd6","4bd07509dabd7ad2d4a44f7516355e14cc07536839cefca4864101549b51534a",
+"33fd9cbf440f42a8c7644067ef3e0d22252662d556b667d72bc277a308ca18d0","29b082b3807e32ba383d4ba87d45a8ed9e909c17c11b90309cb1499988722450",
+"5effe846426e0aebc87c114f38d59a5ebeddd395e1c1606f1c74597cd81e7f38","c567c7c7537d963dc7b2b4a3d014b19992cbccc86f8d698a1616b333bbbaf4a6",
+"c9464858d43a3fbc6f8df0dd644716340c6045637398bcd0d22d8dd818dc0e8e","6c88b31d1c030ba1ce6b894a2f6389ab1cfec5c13f266b0c4f97d1d2e7021c8e",
+"b6d130630a34728259d4baf6ec18fcadbc7964e8af41657bf85bc0ef3d080dc5","7dd8dd204f5fd155b580fe8a096b1572d06e09f4b28aa397a486c106d3d13c93"
 ];
-
-// =====================================================
-// САМОСТОЯТЕЛЬНАЯ SHA-256
-// =====================================================
 
 function sha256(message){
-  const text=unescape(encodeURIComponent(String(message)));
-  const words=[];
-  const bitLength=text.length*8;
-
-  for(let i=0;i<text.length;i++){
-    words[i>>2]=(words[i>>2]||0)|(text.charCodeAt(i)<<(24-(i%4)*8));
-  }
-
-  words[bitLength>>5]=(words[bitLength>>5]||0)|(0x80<<(24-bitLength%32));
-  const finalIndex=(((bitLength+64)>>9)<<4)+15;
-  words[finalIndex]=bitLength;
-
-  const K=[],H=[];
-  let primeCount=0;
-
-  for(let candidate=2;primeCount<64;candidate++){
-    let prime=true;
-    for(let divisor=2;divisor*divisor<=candidate;divisor++){
-      if(candidate%divisor===0){prime=false;break}
-    }
-    if(prime){
-      if(primeCount<8)H[primeCount]=(Math.sqrt(candidate)*4294967296)|0;
-      K[primeCount]=(Math.cbrt(candidate)*4294967296)|0;
-      primeCount++;
-    }
-  }
-
-  const W=new Array(64);
-  function rotr(v,n){return(v>>>n)|(v<<(32-n))}
-
-  for(let offset=0;offset<words.length;offset+=16){
-    const oldH=H.slice();
-
-    for(let i=0;i<64;i++){
-      if(i<16)W[i]=words[offset+i]|0;
-      else{
-        const x=W[i-15],y=W[i-2];
-        const s0=rotr(x,7)^rotr(x,18)^(x>>>3);
-        const s1=rotr(y,17)^rotr(y,19)^(y>>>10);
-        W[i]=(W[i-16]+s0+W[i-7]+s1)|0;
-      }
-
-      const a=H[0],b=H[1],c=H[2],d=H[3];
-      const e=H[4],f=H[5],g=H[6],h=H[7];
-      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
-      const choice=(e&f)^(~e&g);
-      const t1=(h+S1+choice+K[i]+W[i])|0;
-      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
-      const majority=(a&b)^(a&c)^(b&c);
-      const t2=(S0+majority)|0;
-
-      H[7]=g;H[6]=f;H[5]=e;H[4]=(d+t1)|0;
-      H[3]=c;H[2]=b;H[1]=a;H[0]=(t1+t2)|0;
-    }
-
-    for(let i=0;i<8;i++)H[i]=(H[i]+oldH[i])|0;
-  }
-
-  return H.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
+ const text=unescape(encodeURIComponent(String(message))),words=[],bitLength=text.length*8;
+ for(let i=0;i<text.length;i++)words[i>>2]=(words[i>>2]||0)|(text.charCodeAt(i)<<(24-(i%4)*8));
+ words[bitLength>>5]=(words[bitLength>>5]||0)|(0x80<<(24-bitLength%32));
+ words[(((bitLength+64)>>9)<<4)+15]=bitLength;
+ const K=[],H=[];let count=0;
+ for(let n=2;count<64;n++){let prime=true;for(let d=2;d*d<=n;d++)if(n%d===0){prime=false;break}if(prime){if(count<8)H[count]=(Math.sqrt(n)*4294967296)|0;K[count]=(Math.cbrt(n)*4294967296)|0;count++}}
+ const W=new Array(64),rotr=(v,n)=>(v>>>n)|(v<<(32-n));
+ for(let off=0;off<words.length;off+=16){const old=H.slice();for(let i=0;i<64;i++){if(i<16)W[i]=words[off+i]|0;else{let x=W[i-15],y=W[i-2];W[i]=(W[i-16]+(rotr(x,7)^rotr(x,18)^(x>>>3))+W[i-7]+(rotr(y,17)^rotr(y,19)^(y>>>10)))|0}
+ let[a,b,c,d,e,f,g,h]=H,S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])|0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)|0;
+ H[7]=g;H[6]=f;H[5]=e;H[4]=(d+t1)|0;H[3]=c;H[2]=b;H[1]=a;H[0]=(t1+t2)|0}
+ for(let i=0;i<8;i++)H[i]=(H[i]+old[i])|0}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
 }
 
-// =====================================================
-// LOCALSTORAGE И PRO
-// =====================================================
-
-const STORAGE_KEY="card_constructor_data_v2";
-const FREE_LIMIT=3;
-const PRO_DURATION=30*24*60*60*1000;
-
-function readStorage(){
-  let data={};
-  try{data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){}
-  return{
-    usedCount:Math.max(0,Math.min(3,Number(data.usedCount)||0)),
-    proUntil:Math.max(0,Number(data.proUntil)||0),
-    usedHashes:Array.isArray(data.usedHashes)?data.usedHashes:[]
-  };
-}
-
+const STORAGE_KEY="card_constructor_data_v2",FREE_LIMIT=3,PRO_DURATION=30*86400000;
+function readStorage(){let d={};try{d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){}return{usedCount:Math.max(0,Math.min(3,Number(d.usedCount)||0)),proUntil:Math.max(0,Number(d.proUntil)||0),usedHashes:Array.isArray(d.usedHashes)?d.usedHashes:[]}}
 let storageData=readStorage();
-
-function saveStorage(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(storageData))}
-  catch(e){console.warn("Не удалось сохранить данные",e)}
-}
-
-function isProActive(){return Date.now()<storageData.proUntil}
-function remainingCount(){return Math.max(0,FREE_LIMIT-storageData.usedCount)}
-
-function formatDate(timestamp){
-  return new Date(timestamp).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
-}
-
-// =====================================================
-// ДАННЫЕ ТЕКСТОВЫХ БЛОКОВ
-// Координаты — логические пиксели холста.
-// x — левый край блока, y — верхняя линия текста.
-// =====================================================
-
+function saveStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(storageData))}catch(e){console.warn("Не удалось сохранить данные",e)}}
+const isPro=()=>Date.now()<storageData.proUntil,remaining=()=>Math.max(0,3-storageData.usedCount);
+const $=id=>document.getElementById(id),canvas=$("cardCanvas"),ctx=canvas.getContext("2d"),canvasWrap=$("canvasWrap");
+const gradients=[["#596cff","#a64bff"],["#ff784f","#ffbd59"],["#102c45","#168c91"],["#202020","#606060"]];
+let selectedGradient=0,uploadedImage=null,cardFormat="square",previewReady=false,pageHasFocus=document.visibilityState!=="hidden",wasPro=isPro(),selectedBlockId="title",draggingBlock=null,dragOffsetX=0,dragOffsetY=0,activePointerId=null,snapLines={x:[],y:[]},pointerMoved=false,nextBlockNumber=1;
 const blocks=[
-  {id:"title",name:"Заголовок",text:"НОВИНКА",oldPrice:"",x:80,y:290,fontSize:82,color:"#ffffff",visible:true,bold:true,starter:true},
-  {id:"subtitle",name:"Подзаголовок",text:"Стильный аксессуар для вашего дома",oldPrice:"",x:80,y:410,fontSize:38,color:"#ffffff",visible:true,bold:false,starter:true},
-  {id:"price",name:"Цена",text:"1 490 ₽",oldPrice:"2 490 ₽",x:80,y:760,fontSize:62,color:"#182033",visible:true,bold:true,starter:true},
-  {id:"footer",name:"Нижняя подпись",text:"КАЧЕСТВО И СТИЛЬ",oldPrice:"",x:80,y:990,fontSize:29,color:"#ffffff",visible:true,bold:true,starter:true}
+{id:"title",name:"Заголовок",text:"НОВИНКА",oldPrice:"",x:80,y:290,fontSize:82,color:"#ffffff",visible:true,bold:true,starter:true},
+{id:"subtitle",name:"Подзаголовок",text:"Стильный аксессуар для вашего дома",oldPrice:"",x:80,y:410,fontSize:38,color:"#ffffff",visible:true,bold:false,starter:true},
+{id:"price",name:"Цена",text:"1 490 ₽",oldPrice:"2 490 ₽",x:80,y:760,fontSize:62,color:"#182033",visible:true,bold:true,starter:true},
+{id:"footer",name:"Нижняя подпись",text:"КАЧЕСТВО И СТИЛЬ",oldPrice:"",x:80,y:990,fontSize:29,color:"#ffffff",visible:true,bold:true,starter:true}
 ];
-
-let nextBlockNumber=1;
-let selectedGradient=0;
-let uploadedImage=null;
-let cardFormat="square";
-let previewReady=false;
-let pageHasFocus=document.visibilityState!=="hidden";
-let wasProActive=isProActive();
-let draggingBlock=null;
-let dragOffsetX=0;
-let dragOffsetY=0;
-let activePointerId=null;
-
-const canvas=document.getElementById("cardCanvas");
-const ctx=canvas.getContext("2d");
-const canvasWrap=document.getElementById("canvasWrap");
-const $=id=>document.getElementById(id);
-
-const gradients=[
-  ["#596cff","#a64bff"],
-  ["#ff784f","#ffbd59"],
-  ["#102c45","#168c91"],
-  ["#202020","#606060"]
-];
-
-// =====================================================
-// ГЕОМЕТРИЯ И РИСОВАНИЕ ТЕКСТА
-// =====================================================
-
-function blockLines(block){
-  const maxWidth=canvas.width-100;
-  const words=String(block.text||"").split(/\s+/).filter(Boolean);
-  const lines=[];
-  let line="";
-
-  ctx.font=`${block.bold?"900":"500"} ${block.fontSize}px Arial,sans-serif`;
-
-  for(const word of words){
-    const test=line?line+" "+word:word;
-    if(ctx.measureText(test).width>maxWidth&&line){
-      lines.push(line);
-      line=word;
-    }else line=test;
-  }
-  if(line)lines.push(line);
-  return lines;
-}
-
-function getBlockBounds(block){
-  ctx.font=`${block.bold?"900":"500"} ${block.fontSize}px Arial,sans-serif`;
-  const lines=blockLines(block);
-  const lineHeight=block.fontSize*1.2;
-  let width=1;
-
-  for(const line of lines){
-    width=Math.max(width,ctx.measureText(line).width);
-  }
-
-  let height=Math.max(lineHeight,lines.length*lineHeight);
-
-  if(block.id==="price"&&block.oldPrice){
-    height+=block.fontSize*.62;
-    ctx.font=`500 ${Math.round(block.fontSize*.45)}px Arial,sans-serif`;
-    width=Math.max(width,ctx.measureText(block.oldPrice).width);
-  }
-
-  return{x:block.x,y:block.y,width,height,lineHeight,lines};
-}
-
-function drawBlock(block){
-  if(!block.visible)return;
-
-  const bounds=getBlockBounds(block);
-  const lineHeight=bounds.lineHeight;
-
-  ctx.save();
-  ctx.fillStyle=block.color;
-  ctx.textAlign="left";
-  ctx.textBaseline="top";
-  ctx.font=`${block.bold?"900":"500"} ${block.fontSize}px Arial,sans-serif`;
-
-  bounds.lines.forEach((line,index)=>{
-    ctx.fillText(line,block.x,block.y+index*lineHeight);
-  });
-
-  if(block.id==="price"&&block.oldPrice){
-    const oldY=block.y+bounds.lines.length*lineHeight+block.fontSize*.08;
-    const oldSize=Math.round(block.fontSize*.45);
-
-    ctx.font=`500 ${oldSize}px Arial,sans-serif`;
-    ctx.globalAlpha=.72;
-    ctx.fillText(block.oldPrice,block.x,oldY);
-
-    const oldWidth=ctx.measureText(block.oldPrice).width;
-    ctx.strokeStyle=block.color;
-    ctx.lineWidth=Math.max(2,oldSize*.07);
-    ctx.beginPath();
-    ctx.moveTo(block.x,oldY+oldSize*.52);
-    ctx.lineTo(block.x+oldWidth,oldY+oldSize*.52);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function drawDraftGuides(){
-  for(const block of blocks){
-    if(!block.visible)continue;
-
-    const b=getBlockBounds(block);
-    ctx.save();
-    ctx.strokeStyle="rgba(255,255,255,.9)";
-    ctx.lineWidth=2;
-    ctx.setLineDash([9,7]);
-    ctx.strokeRect(block.x-7,block.y-6,b.width+14,b.height+12);
-    ctx.setLineDash([]);
-    ctx.fillStyle="rgba(15,22,40,.72)";
-    ctx.font="bold 17px Arial,sans-serif";
-    ctx.textAlign="left";
-    ctx.textBaseline="bottom";
-    ctx.fillText(block.name,block.x-4,Math.max(22,block.y-12));
-    ctx.restore();
-  }
-
-  const label="Черновик • нажмите «Создать карточку»";
-  ctx.save();
-  ctx.font="bold 22px Arial,sans-serif";
-  const width=ctx.measureText(label).width+44;
-  const height=54;
-  const x=(canvas.width-width)/2;
-  const y=canvas.height-75;
-
-  ctx.fillStyle="rgba(12,19,35,.65)";
-  roundedRect(x,y,width,height,13);
-  ctx.fill();
-
-  ctx.fillStyle="#ffffff";
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-  ctx.fillText(label,canvas.width/2,y+height/2);
-  ctx.restore();
-}
-
-function roundedRect(x,y,w,h,r){
-  const radius=Math.min(r,w/2,h/2);
-  ctx.beginPath();
-  ctx.moveTo(x+radius,y);
-  ctx.arcTo(x+w,y,x+w,y+h,radius);
-  ctx.arcTo(x+w,y+h,x,y+h,radius);
-  ctx.arcTo(x,y+h,x,y,radius);
-  ctx.arcTo(x,y,x+w,y,radius);
-  ctx.closePath();
-}
-
-function drawBackground(){
-  if(uploadedImage){
-    const scale=Math.max(canvas.width/uploadedImage.width,canvas.height/uploadedImage.height);
-    const w=uploadedImage.width*scale;
-    const h=uploadedImage.height*scale;
-    ctx.drawImage(uploadedImage,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-
-    const shade=ctx.createLinearGradient(0,0,0,canvas.height);
-    shade.addColorStop(0,"rgba(0,0,0,.12)");
-    shade.addColorStop(1,"rgba(0,0,0,.3)");
-    ctx.fillStyle=shade;
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-  }else{
-    const colors=selectedGradient>=0?gradients[selectedGradient]:[$("bgColorInput").value,$("bgColorInput").value];
-    const gradient=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
-    gradient.addColorStop(0,colors[0]);
-    gradient.addColorStop(1,colors[1]);
-    ctx.fillStyle=gradient;
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-  }
-}
-
-function renderCard(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  drawBackground();
-
-  for(const block of blocks)drawBlock(block);
-
-  if(!previewReady){
-    drawDraftGuides();
-  }
-}
-
-function clampBlock(block){
-  const bounds=getBlockBounds(block);
-  const margin=12;
-  const maxX=Math.max(margin,canvas.width-margin-Math.min(bounds.width,canvas.width-margin*2));
-  const maxY=Math.max(margin,canvas.height-margin-Math.min(bounds.height,canvas.height-margin*2));
-
-  block.x=Math.max(margin,Math.min(maxX,block.x));
-  block.y=Math.max(margin,Math.min(maxY,block.y));
-}
-
-// =====================================================
-// ПОСТРОЕНИЕ ПАНЕЛИ РЕДАКТИРОВАНИЯ БЛОКОВ
-// =====================================================
-
-function renderBlockEditor(){
-  const list=$("blockList");
-  list.innerHTML="";
-
-  blocks.forEach(block=>{
-    const card=document.createElement("div");
-    card.className="block-card";
-
-    const header=document.createElement("div");
-    header.className="block-card-header";
-
-    const name=document.createElement("strong");
-    name.textContent=block.name;
-
-    const visibility=document.createElement("label");
-    visibility.className="visibility-label";
-
-    const visibleInput=document.createElement("input");
-    visibleInput.type="checkbox";
-    visibleInput.checked=block.visible;
-    visibleInput.addEventListener("change",()=>{
-      block.visible=visibleInput.checked;
-      markDirty();
-    });
-
-    visibility.append(visibleInput,document.createTextNode("Показывать"));
-    header.append(name,visibility);
-    card.append(header);
-
-    const textField=document.createElement("div");
-    textField.className="block-field";
-
-    const textLabel=document.createElement("label");
-    textLabel.textContent="Текст";
-
-    const textInput=document.createElement("textarea");
-    textInput.value=block.text;
-    textInput.maxLength=220;
-    textInput.addEventListener("input",()=>{
-      block.text=textInput.value;
-      markDirty();
-    });
-
-    textField.append(textLabel,textInput);
-    card.append(textField);
-
-    if(block.id==="price"){
-      const oldField=document.createElement("div");
-      oldField.className="block-field";
-
-      const oldLabel=document.createElement("label");
-      oldLabel.textContent="Старая цена";
-
-      const oldInput=document.createElement("input");
-      oldInput.type="text";
-      oldInput.maxLength=30;
-      oldInput.value=block.oldPrice||"";
-      oldInput.placeholder="Например: 2 490 ₽";
-      oldInput.addEventListener("input",()=>{
-        block.oldPrice=oldInput.value;
-        markDirty();
-      });
-
-      oldField.append(oldLabel,oldInput);
-      card.append(oldField);
-    }
-
-    const grid=document.createElement("div");
-    grid.className="block-grid";
-
-    const sizeField=document.createElement("div");
-    sizeField.className="block-field";
-
-    const sizeLabel=document.createElement("label");
-    sizeLabel.textContent="Размер: "+block.fontSize+" px";
-
-    const sizeInput=document.createElement("input");
-    sizeInput.type="range";
-    sizeInput.min="16";
-    sizeInput.max="140";
-    sizeInput.value=block.fontSize;
-
-    sizeInput.addEventListener("input",()=>{
-      block.fontSize=Number(sizeInput.value);
-      sizeLabel.textContent="Размер: "+block.fontSize+" px";
-      clampBlock(block);
-      markDirty();
-    });
-
-    sizeField.append(sizeLabel,sizeInput);
-
-    const colorField=document.createElement("div");
-    colorField.className="block-field";
-
-    const colorLabel=document.createElement("label");
-    colorLabel.textContent="Цвет текста";
-
-    const colorInput=document.createElement("input");
-    colorInput.type="color";
-    colorInput.value=block.color;
-
-    colorInput.addEventListener("input",()=>{
-      block.color=colorInput.value;
-      markDirty();
-    });
-
-    colorField.append(colorLabel,colorInput);
-    grid.append(sizeField,colorField);
-    card.append(grid);
-
-    const bottom=document.createElement("div");
-    bottom.className="block-bottom";
-
-    const boldLabel=document.createElement("label");
-    boldLabel.className="bold-label";
-
-    const boldInput=document.createElement("input");
-    boldInput.type="checkbox";
-    boldInput.checked=block.bold;
-
-    boldInput.addEventListener("change",()=>{
-      block.bold=boldInput.checked;
-      markDirty();
-    });
-
-    boldLabel.append(boldInput,document.createTextNode("Жирный"));
-    bottom.append(boldLabel);
-
-    if(!block.starter){
-      const deleteButton=document.createElement("button");
-      deleteButton.type="button";
-      deleteButton.className="delete-btn";
-      deleteButton.textContent="Удалить";
-
-      deleteButton.addEventListener("click",()=>{
-        const index=blocks.findIndex(item=>item.id===block.id);
-        if(index!==-1)blocks.splice(index,1);
-        renderBlockEditor();
-        markDirty();
-      });
-
-      bottom.append(deleteButton);
-    }
-
-    card.append(bottom);
-    list.append(card);
-  });
-}
-
-// =====================================================
-// ДОБАВЛЕНИЕ НОВОГО БЛОКА
-// =====================================================
-
-function addTextBlock(){
-  const id="custom-"+nextBlockNumber++;
-
-  const block={
-    id,
-    name:"Текст "+(nextBlockNumber-1),
-    text:"Новый текст",
-    oldPrice:"",
-    x:80,
-    y:Math.min(canvas.height-150,canvas.height*.52+(blocks.length-4)*55),
-    fontSize:40,
-    color:"#ffffff",
-    visible:true,
-    bold:false,
-    starter:false
-  };
-
-  blocks.push(block);
-  renderBlockEditor();
-  markDirty();
-}
-
-// =====================================================
-// СБРОС РАСПОЛОЖЕНИЯ
-// =====================================================
-
-const starterPositions={
-  square:{
-    title:{x:80,y:290},
-    subtitle:{x:80,y:410},
-    price:{x:80,y:760},
-    footer:{x:80,y:990}
-  },
-  vertical:{
-    title:{x:80,y:340},
-    subtitle:{x:80,y:490},
-    price:{x:80,y:1010},
-    footer:{x:80,y:1330}
-  }
-};
-
-function resetPositions(){
-  const positions=starterPositions[cardFormat];
-
-  blocks.forEach((block,index)=>{
-    if(block.starter&&positions[block.id]){
-      block.x=positions[block.id].x;
-      block.y=positions[block.id].y;
-    }else if(!block.starter){
-      block.x=80;
-      block.y=Math.min(canvas.height-100,canvas.height*.55+index*45);
-    }
-    clampBlock(block);
-  });
-
-  markDirty();
-}
-
-// =====================================================
-// ПЕРЕТАСКИВАНИЕ МЫШЬЮ И ПАЛЬЦЕМ
-// =====================================================
-
-function canvasPoint(event){
-  const rect=canvas.getBoundingClientRect();
-  const scaleX=canvas.width/rect.width;
-  const scaleY=canvas.height/rect.height;
-
-  return{
-    x:(event.clientX-rect.left)*scaleX,
-    y:(event.clientY-rect.top)*scaleY
-  };
-}
-
-function findTopBlockAt(point){
-  for(let i=blocks.length-1;i>=0;i--){
-    const block=blocks[i];
-    if(!block.visible)continue;
-
-    const bounds=getBlockBounds(block);
-    const padding=12;
-
-    if(
-      point.x>=bounds.x-padding&&
-      point.x<=bounds.x+bounds.width+padding&&
-      point.y>=bounds.y-padding&&
-      point.y<=bounds.y+bounds.height+padding
-    ){
-      return block;
-    }
-  }
-  return null;
-}
-
-canvas.addEventListener("pointerdown",event=>{
-  if(!pageHasFocus)return;
-  if(!isProActive()&&remainingCount()===0)return;
-
-  const point=canvasPoint(event);
-  const block=findTopBlockAt(point);
-
-  if(!block)return;
-
-  draggingBlock=block;
-  dragOffsetX=point.x-block.x;
-  dragOffsetY=point.y-block.y;
-  activePointerId=event.pointerId;
-
-  canvas.classList.add("dragging");
-  canvas.setPointerCapture(event.pointerId);
-  event.preventDefault();
-});
-
-canvas.addEventListener("pointermove",event=>{
-  if(!draggingBlock||event.pointerId!==activePointerId)return;
-
-  const point=canvasPoint(event);
-  draggingBlock.x=point.x-dragOffsetX;
-  draggingBlock.y=point.y-dragOffsetY;
-
-  clampBlock(draggingBlock);
-  markDirty();
-  event.preventDefault();
-});
-
-function finishDragging(event){
-  if(!draggingBlock)return;
-  if(event&&activePointerId!==null&&event.pointerId!==activePointerId)return;
-
-  draggingBlock=null;
-  activePointerId=null;
-  canvas.classList.remove("dragging");
-  renderCard();
-}
-
-canvas.addEventListener("pointerup",finishDragging);
-canvas.addEventListener("pointercancel",finishDragging);
-canvas.addEventListener("lostpointercapture",finishDragging);
-
-// =====================================================
-// ФОРМАТ ХОЛСТА
-// =====================================================
-
-function setFormat(format){
-  if(format===cardFormat)return;
-
-  const oldHeight=canvas.height;
-  cardFormat=format;
-
-  if(format==="square"){
-    canvas.width=1080;
-    canvas.height=1080;
-    $("squareBtn").classList.add("active");
-    $("verticalBtn").classList.remove("active");
-    $("previewSize").textContent="1080 × 1080";
-  }else{
-    canvas.width=1080;
-    canvas.height=1440;
-    $("verticalBtn").classList.add("active");
-    $("squareBtn").classList.remove("active");
-    $("previewSize").textContent="1080 × 1440";
-  }
-
-  const ratio=canvas.height/oldHeight;
-
-  blocks.forEach(block=>{
-    block.y*=ratio;
-    clampBlock(block);
-  });
-
-  markDirty();
-}
-
-// =====================================================
-// СОСТОЯНИЕ ЛИМИТА И ИНТЕРФЕЙС
-// =====================================================
-
-function updateSubscriptionStatus(){
-  const element=$("subscriptionStatus");
-
-  if(isProActive()){
-    const days=Math.ceil((storageData.proUntil-Date.now())/(24*60*60*1000));
-    element.textContent=`Pro активен до ${formatDate(storageData.proUntil)} (осталось ${days} дней)`;
-    element.className="subscription-status active";
-  }else if(storageData.proUntil>0){
-    element.textContent="Подписка истекла. Активируйте новый код Pro.";
-    element.className="subscription-status expired";
-  }else{
-    element.textContent="Pro не активирован.";
-    element.className="subscription-status";
-  }
-}
-
-function updateInterface(){
-  const pro=isProActive();
-
-  if(wasProActive&&!pro){
-    previewReady=false;
-    renderCard();
-  }
-  wasProActive=pro;
-
-  const remaining=remainingCount();
-  const locked=!pro&&remaining===0&&!previewReady;
-
-  canvasWrap.classList.toggle("locked",locked);
-  canvasWrap.classList.toggle("focus-blur",!pageHasFocus);
-
-  $("downloadBtn").disabled=!pro&&!previewReady;
-
-  if(pro){
-    $("createBtn").textContent="Создать карточку";
-    $("createBtn").disabled=false;
-  }else if(remaining>0){
-    $("createBtn").textContent=`Создать карточку (осталось ${remaining} из 3)`;
-    $("createBtn").disabled=previewReady;
-  }else{
-    $("createBtn").textContent="Бесплатный лимит исчерпан";
-    $("createBtn").disabled=true;
-  }
-
-  $("remainingText").textContent=pro
-    ?"Pro: безлимитное создание карточек"
-    :`Бесплатно осталось: ${remaining} из 3`;
-
-  if(pro){
-    $("mainStatus").textContent="Pro активен";
-    $("mainStatus").classList.add("pro");
-  }else{
-    $("mainStatus").textContent="Бесплатный режим";
-    $("mainStatus").classList.remove("pro");
-  }
-
-  updateSubscriptionStatus();
-}
-
-function markDirty(){
-  previewReady=false;
-  renderCard();
-  updateInterface();
-}
-
-// =====================================================
-// СОЗДАНИЕ ЧИСТОЙ КАРТОЧКИ
-// =====================================================
-
-function createCard(){
-  if(!pageHasFocus)return;
-
-  if(!isProActive()){
-    if(remainingCount()<=0){
-      updateInterface();
-      return;
-    }
-
-    storageData.usedCount=Math.min(FREE_LIMIT,storageData.usedCount+1);
-    saveStorage();
-  }
-
-  previewReady=true;
-  renderCard();
-  updateInterface();
-}
-
-// =====================================================
-// СКАЧИВАНИЕ PNG
-// =====================================================
-
-function downloadPNG(){
-  if(!pageHasFocus)return;
-
-  if(!isProActive()&&!previewReady){
-    alert("Сначала нажмите «Создать карточку».");
-    return;
-  }
-
-  renderCard();
-
-  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||
-    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-
-  try{
-    const dataURL=canvas.toDataURL("image/png");
-
-    if(ios){
-      $("iosModal").classList.add("show");
-
-      const newWindow=window.open();
-      if(newWindow){
-        newWindow.document.write(
-          '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
-          '<body style="margin:0;background:#111;display:flex;align-items:center;min-height:100vh">'+
-          '<img src="'+dataURL+'" style="width:100%;height:auto" alt="Карточка"></body></html>'
-        );
-        newWindow.document.close();
-      }else{
-        $("iosModal").classList.add("show");
-      }
-      return;
-    }
-
-    const link=document.createElement("a");
-    link.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";
-    link.href=dataURL;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }catch(error){
-    alert("Не удалось скачать изображение. Попробуйте ещё раз.");
-  }
-}
-
-// =====================================================
-// АКТИВАЦИЯ PRO
-// =====================================================
-
-function showCodeMessage(message,type){
-  $("codeMessage").textContent=message;
-  $("codeMessage").className="message "+(type||"");
-}
-
-function activatePro(){
-  const input=$("proCodeInput");
-  const code=input.value.trim().toUpperCase();
-
-  if(!/^CARD-2026-[A-Z0-9]{4}$/.test(code)){
-    showCodeMessage("Неверный формат кода. Проверьте ввод.","error");
-    return;
-  }
-
-  const hash=sha256(code);
-
-  if(!VALID_HASHES.includes(hash)){
-    showCodeMessage("Такого кода не существует.","error");
-    return;
-  }
-
-  if(storageData.usedHashes.includes(hash)){
-    showCodeMessage("Этот код уже использован в данном браузере.","error");
-    return;
-  }
-
-  storageData.usedHashes.push(hash);
-  storageData.proUntil=Date.now()+PRO_DURATION;
-  saveStorage();
-
-  wasProActive=true;
-  previewReady=true;
-  input.value="";
-
-  showCodeMessage("Pro успешно активирован на 30 дней!","success");
-  renderCard();
-  updateInterface();
-}
-
-// =====================================================
-// ФОН
-// =====================================================
-
-$("bgColorInput").addEventListener("input",()=>{
-  selectedGradient=-1;
-  uploadedImage=null;
-  $("imageInput").value="";
-  document.querySelectorAll(".gradient-option").forEach(button=>button.classList.remove("active"));
-  markDirty();
-});
-
-document.querySelectorAll(".gradient-option").forEach(button=>{
-  button.addEventListener("click",()=>{
-    selectedGradient=Number(button.dataset.gradient);
-    uploadedImage=null;
-    $("imageInput").value="";
-
-    document.querySelectorAll(".gradient-option").forEach(item=>{
-      item.classList.toggle("active",item===button);
-    });
-
-    markDirty();
-  });
-});
-
-$("imageInput").addEventListener("change",event=>{
-  const file=event.target.files&&event.target.files[0];
-  if(!file)return;
-
-  if(!file.type.startsWith("image/")){
-    alert("Выберите файл изображения.");
-    event.target.value="";
-    return;
-  }
-
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-    const image=new Image();
-
-    image.onload=()=>{
-      uploadedImage=image;
-      selectedGradient=-1;
-      document.querySelectorAll(".gradient-option").forEach(item=>item.classList.remove("active"));
-      markDirty();
-    };
-
-    image.onerror=()=>alert("Не удалось загрузить изображение.");
-    image.src=reader.result;
-  };
-
-  reader.onerror=()=>alert("Ошибка чтения файла.");
-  reader.readAsDataURL(file);
-  markDirty();
-});
-
-// =====================================================
-// КНОПКИ
-// =====================================================
-
-$("addTextBtn").addEventListener("click",addTextBlock);
-$("resetPositionsBtn").addEventListener("click",resetPositions);
-$("squareBtn").addEventListener("click",()=>setFormat("square"));
-$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));
-$("createBtn").addEventListener("click",createCard);
-$("downloadBtn").addEventListener("click",downloadPNG);
-$("activateBtn").addEventListener("click",activatePro);
-$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
-
-$("proCodeInput").addEventListener("keydown",event=>{
-  if(event.key==="Enter")activatePro();
-});
-$("proCodeInput").addEventListener("input",event=>{
-  event.target.value=event.target.value.toUpperCase();
-});
-
-// =====================================================
-// ЗАЩИТА ОТ СЛУЧАЙНОГО КОНТЕКСТНОГО МЕНЮ
-// =====================================================
-
-document.addEventListener("contextmenu",event=>event.preventDefault());
-
-// =====================================================
-// СВЁРНУТАЯ ВКЛАДКА / ПОТЕРЯ ФОКУСА
-// =====================================================
-
-function setPageFocus(focused){
-  pageHasFocus=focused;
-  canvasWrap.classList.toggle("focus-blur",!focused);
-  updateInterface();
-}
-
-document.addEventListener("visibilitychange",()=>{
-  setPageFocus(document.visibilityState!=="hidden");
-});
-
-window.addEventListener("blur",()=>setPageFocus(false));
-window.addEventListener("focus",()=>{
-  if(document.visibilityState!=="hidden")setPageFocus(true);
-});
-
-// =====================================================
-// АВТОМАТИЧЕСКАЯ ПРОВЕРКА ПОДПИСКИ
-// =====================================================
-
-setInterval(updateInterface,60000);
-
-// =====================================================
-// ЗАПУСК
-// =====================================================
-
-renderBlockEditor();
-renderCard();
-updateInterface();
+const starterPositions={square:{title:[80,290],subtitle:[80,410],price:[80,760],footer:[80,990]},vertical:{title:[80,340],subtitle:[80,490],price:[80,1010],footer:[80,1330]}};
+function safeArea(){return{x:canvas.width*.08,y:canvas.height*.08,w:canvas.width*.84,h:canvas.height*.84}}
+function linesFor(b){ctx.font=`${b.bold?"900":"500"} ${b.fontSize}px Arial`;let out=[],line="",max=canvas.width-100;for(const word of String(b.text||"").split(/\s+/).filter(Boolean)){let t=line?line+" "+word:word;if(ctx.measureText(t).width>max&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function bounds(b){ctx.font=`${b.bold?"900":"500"} ${b.fontSize}px Arial`;let ls=linesFor(b),w=Math.max(1,...ls.map(t=>ctx.measureText(t).width)),h=Math.max(b.fontSize*1.2,ls.length*b.fontSize*1.2);if(b.id==="price"&&b.oldPrice){ctx.font=`500 ${Math.round(b.fontSize*.45)}px Arial`;w=Math.max(w,ctx.measureText(b.oldPrice).width);h+=b.fontSize*.62}return{x:b.x,y:b.y,w,h,cx:b.x+w/2,cy:b.y+h/2,right:b.x+w,bottom:b.y+h,lines:ls,lineHeight:b.fontSize*1.2}}
+function clampBlock(b){let q=bounds(b),m=8;b.x=Math.max(m,Math.min(canvas.width-m-Math.min(q.w,canvas.width-2*m),b.x));b.y=Math.max(m,Math.min(canvas.height-m-Math.min(q.h,canvas.height-2*m),b.y))}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawBackground(){if(uploadedImage){let s=Math.max(canvas.width/uploadedImage.width,canvas.height/uploadedImage.height),w=uploadedImage.width*s,h=uploadedImage.height*s;ctx.drawImage(uploadedImage,(canvas.width-w)/2,(canvas.height-h)/2,w,h);let g=ctx.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,"#0000001f");g.addColorStop(1,"#0000004d");ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height)}else{let c=selectedGradient>=0?gradients[selectedGradient]:[$("bgColorInput").value,$("bgColorInput").value],g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height)}}
+function drawBlock(b){if(!b.visible)return;let q=bounds(b);ctx.save();ctx.fillStyle=b.color;ctx.textAlign="left";ctx.textBaseline="top";ctx.font=`${b.bold?"900":"500"} ${b.fontSize}px Arial`;q.lines.forEach((t,i)=>ctx.fillText(t,b.x,b.y+i*q.lineHeight));if(b.id==="price"&&b.oldPrice){let y=b.y+q.lines.length*q.lineHeight+b.fontSize*.08,sz=Math.round(b.fontSize*.45);ctx.font=`500 ${sz}px Arial`;ctx.globalAlpha=.72;ctx.fillText(b.oldPrice,b.x,y);let w=ctx.measureText(b.oldPrice).width;ctx.strokeStyle=b.color;ctx.lineWidth=Math.max(2,sz*.07);ctx.beginPath();ctx.moveTo(b.x,y+sz*.52);ctx.lineTo(b.x+w,y+sz*.52);ctx.stroke()}ctx.restore()}
+function drawDraft(){let safe=safeArea();if($("showGuides").checked){ctx.save();ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=2;ctx.setLineDash([9,8]);ctx.strokeRect(safe.x,safe.y,safe.w,safe.h);ctx.setLineDash([]);ctx.strokeStyle="rgba(255,255,255,.48)";ctx.beginPath();ctx.moveTo(canvas.width/2-13,canvas.height/2);ctx.lineTo(canvas.width/2+13,canvas.height/2);ctx.moveTo(canvas.width/2,canvas.height/2-13);ctx.lineTo(canvas.width/2,canvas.height/2+13);ctx.stroke();ctx.restore()}
+if($("showGrid").checked){ctx.save();ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=1;ctx.setLineDash([5,7]);for(let i=1;i<=2;i++){let x=canvas.width*i/3,y=canvas.height*i/3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}ctx.restore()}
+for(const b of blocks){if(!b.visible)continue;let q=bounds(b);ctx.save();ctx.strokeStyle=b.id===selectedBlockId?"#ffe36e":"rgba(255,255,255,.78)";ctx.lineWidth=b.id===selectedBlockId?3:2;ctx.setLineDash(b.id===selectedBlockId?[]:[8,7]);ctx.strokeRect(b.x-7,b.y-6,q.w+14,q.h+12);ctx.setLineDash([]);ctx.restore()}
+if(snapLines.x.length||snapLines.y.length){ctx.save();ctx.strokeStyle="#ffe45e";ctx.lineWidth=2;ctx.setLineDash([9,6]);for(const x of snapLines.x){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke()}for(const y of snapLines.y){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}ctx.restore()}
+ctx.save();let label="Черновик • нажмите «Создать карточку»";ctx.font="bold 22px Arial";let w=ctx.measureText(label).width+44,x=(canvas.width-w)/2,y=canvas.height-75;ctx.fillStyle="#0c1323aa";roundRect(x,y,w,54,13);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,canvas.width/2,y+27);ctx.restore()}
+function render(){ctx.clearRect(0,0,canvas.width,canvas.height);drawBackground();blocks.forEach(drawBlock);if(!previewReady)drawDraft()}
+function markDirty(){previewReady=false;render();updateUI()}
+function renderEditor(){let list=$("blockList");list.innerHTML="";blocks.forEach(b=>{let card=document.createElement("div");card.className="block-card"+(b.id===selectedBlockId?" selected":"");card.addEventListener("click",()=>selectBlock(b.id));let head=document.createElement("div");head.className="block-card-header";let name=document.createElement("strong");name.textContent=b.name;let vis=document.createElement("label");vis.className="visibility-label";let check=document.createElement("input");check.type="checkbox";check.checked=b.visible;check.addEventListener("click",e=>e.stopPropagation());check.addEventListener("change",()=>{b.visible=check.checked;markDirty()});vis.append(check,document.createTextNode("Показывать"));head.append(name,vis);card.append(head);
+let tf=document.createElement("div");tf.className="block-field";let tl=document.createElement("label");tl.textContent="Текст";let ta=document.createElement("textarea");ta.value=b.text;ta.addEventListener("click",e=>e.stopPropagation());ta.addEventListener("input",()=>{b.text=ta.value;markDirty()});tf.append(tl,ta);card.append(tf);
+if(b.id==="price"){let of=document.createElement("div");of.className="block-field";let ol=document.createElement("label");ol.textContent="Старая цена";let oi=document.createElement("input");oi.value=b.oldPrice||"";oi.addEventListener("click",e=>e.stopPropagation());oi.addEventListener("input",()=>{b.oldPrice=oi.value;markDirty()});of.append(ol,oi);card.append(of)}
+let grid=document.createElement("div");grid.className="block-grid";let sf=document.createElement("div");sf.className="block-field";let sl=document.createElement("label");sl.textContent="Размер: "+b.fontSize+" px";let si=document.createElement("input");si.type="range";si.min=16;si.max=140;si.value=b.fontSize;si.addEventListener("input",()=>{b.fontSize=+si.value;sl.textContent="Размер: "+b.fontSize+" px";clampBlock(b);markDirty()});sf.append(sl,si);let cf=document.createElement("div");cf.className="block-field";let cl=document.createElement("label");cl.textContent="Цвет текста";let ci=document.createElement("input");ci.type="color";ci.value=b.color;ci.addEventListener("input",()=>{b.color=ci.value;markDirty()});cf.append(cl,ci);grid.append(sf,cf);card.append(grid);
+let bottom=document.createElement("div");bottom.className="block-bottom";let bold=document.createElement("label");bold.className="bold-label";let bi=document.createElement("input");bi.type="checkbox";bi.checked=b.bold;bi.addEventListener("change",()=>{b.bold=bi.checked;markDirty()});bold.append(bi,document.createTextNode("Жирный"));bottom.append(bold);if(!b.starter){let del=document.createElement("button");del.className="delete-btn";del.type="button";del.textContent="Удалить";del.addEventListener("click",e=>{e.stopPropagation();blocks.splice(blocks.indexOf(b),1);if(selectedBlockId===b.id)selectedBlockId=blocks[0]?.id||null;renderEditor();markDirty()});bottom.append(del)}card.append(bottom);list.append(card)})}
+function selectBlock(id){selectedBlockId=id;renderEditor();render();$("alignHint").textContent="Выбран: "+(blocks.find(b=>b.id===id)?.name||"блок")}
+function activeBlock(){return blocks.find(b=>b.id===selectedBlockId&&b.visible)}
+function needActive(){let b=activeBlock();if(!b)$("alignHint").textContent="Выберите блок на карточке или в списке.";return b}
+function applyAlign(mode){let b=needActive();if(!b)return;let q=bounds(b),s=safeArea();if(mode==="left")b.x=s.x;else if(mode==="centerX")b.x=canvas.width/2-q.w/2;else if(mode==="right")b.x=s.x+s.w-q.w;else if(mode==="top")b.y=s.y;else if(mode==="centerY")b.y=canvas.height/2-q.h/2;else if(mode==="bottom")b.y=s.y+s.h-q.h;clampBlock(b);markDirty();selectBlock(b.id)}
+function alignAll(mode){let arr=blocks.filter(b=>b.visible);if(!arr.length)return;let s=safeArea();arr.forEach(b=>{let q=bounds(b);if(mode==="center")b.x=canvas.width/2-q.w/2;if(mode==="left")b.x=s.x;if(mode==="right")b.x=s.x+s.w-q.w;clampBlock(b)});markDirty()}
+function distribute(){let arr=blocks.filter(b=>b.visible).sort((a,b)=>a.y-b.y);if(arr.length<2){$("alignHint").textContent="Для распределения нужно минимум два видимых блока.";return}let top=safeArea().y,bottom=safeArea().y+safeArea().h,total=arr.reduce((sum,b)=>sum+bounds(b).h,0),gap=(bottom-top-total)/(arr.length-1);if(gap<0){$("alignHint").textContent="Блоки слишком высокие для равномерного распределения в safe area.";return}let y=top;arr.forEach(b=>{b.y=y;y+=bounds(b).h+gap});markDirty()}
+function resetLayout(){blocks.forEach((b,i)=>{if(b.starter){let p=starterPositions[cardFormat][b.id];b.x=p[0];b.y=p[1]}else{b.x=80;b.y=Math.min(canvas.height-100,canvas.height*.55+i*45)}clampBlock(b)});markDirty()}
+function addText(){let id="custom-"+nextBlockNumber++,b={id,name:"Текст "+(nextBlockNumber-1),text:"Новый текст",oldPrice:"",x:80,y:Math.min(canvas.height-100,canvas.height*.55+blocks.length*38),fontSize:40,color:"#ffffff",visible:true,bold:false,starter:false};blocks.push(b);selectedBlockId=id;renderEditor();markDirty()}
+function setFormat(f){if(f===cardFormat)return;let old=canvas.height;cardFormat=f;canvas.width=1080;canvas.height=f==="square"?1080:1440;$("squareBtn").classList.toggle("active",f==="square");$("verticalBtn").classList.toggle("active",f==="vertical");$("previewSize").textContent=`1080 × ${canvas.height}`;let ratio=canvas.height/old;blocks.forEach(b=>{b.y*=ratio;clampBlock(b)});markDirty()}
+function snapPosition(b){snapLines={x:[],y:[]};if($("disableSnap").checked)return;let q=bounds(b),s=safeArea(),threshold=10,targetsX=[{v:s.x,t:"left"},{v:canvas.width/2,t:"center"},{v:s.x+s.w,t:"right"}],targetsY=[{v:s.y,t:"top"},{v:canvas.height/2,t:"center"},{v:s.y+s.h,t:"bottom"}];
+blocks.filter(o=>o!==b&&o.visible).forEach(o=>{let z=bounds(o);targetsX.push({v:z.x,t:"left"},{v:z.cx,t:"center"},{v:z.right,t:"right"});targetsY.push({v:z.y,t:"top"},{v:z.cy,t:"center"},{v:z.bottom,t:"bottom"})});
+if($("snapGrid").checked){[1/3,2/3].forEach(n=>{targetsX.push({v:canvas.width*n,t:"grid"});targetsY.push({v:canvas.height*n,t:"grid"})})}
+let candidatesX=[{p:b.x,k:"left"},{p:b.x+q.w/2,k:"center"},{p:b.x+q.w,k:"right"}],candidatesY=[{p:b.y,k:"top"},{p:b.y+q.h/2,k:"center"},{p:b.y+q.h,k:"bottom"}],bestX=null,bestY=null;
+for(let c of candidatesX)for(let t of targetsX){let d=t.v-c.p;if(Math.abs(d)<=threshold&&(!bestX||Math.abs(d)<Math.abs(bestX.d)))bestX={d,line:t.v}}
+for(let c of candidatesY)for(let t of targetsY){let d=t.v-c.p;if(Math.abs(d)<=threshold&&(!bestY||Math.abs(d)<Math.abs(bestY.d)))bestY={d,line:t.v}}
+if(bestX){b.x+=bestX.d;snapLines.x=[bestX.line]}if(bestY){b.y+=bestY.d;snapLines.y=[bestY.line]}}
+function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function hitTest(p){for(let i=blocks.length-1;i>=0;i--){let b=blocks[i];if(!b.visible)continue;let q=bounds(b);if(p.x>=q.x-12&&p.x<=q.x+q.w+12&&p.y>=q.y-12&&p.y<=q.y+q.h+12)return b}return null}
+canvas.addEventListener("pointerdown",e=>{if(!pageHasFocus||(!isPro()&&remaining()===0))return;let p=point(e),b=hitTest(p);if(!b){selectedBlockId=null;renderEditor();render();return}selectBlock(b.id);draggingBlock=b;dragOffsetX=p.x-b.x;dragOffsetY=p.y-b.y;activePointerId=e.pointerId;pointerMoved=false;canvas.setPointerCapture(e.pointerId);e.preventDefault()});
+canvas.addEventListener("pointermove",e=>{if(!draggingBlock||e.pointerId!==activePointerId)return;let p=point(e),nx=p.x-dragOffsetX,ny=p.y-dragOffsetY;if(Math.abs(nx-draggingBlock.x)>1||Math.abs(ny-draggingBlock.y)>1)pointerMoved=true;draggingBlock.x=nx;draggingBlock.y=ny;clampBlock(draggingBlock);if(!e.altKey)snapPosition(draggingBlock);else snapLines={x:[],y:[]};clampBlock(draggingBlock);previewReady=false;render();updateUI();e.preventDefault()});
+function endDrag(e){if(!draggingBlock)return;if(e&&activePointerId!==null&&e.pointerId!==activePointerId)return;let moved=pointerMoved;draggingBlock=null;activePointerId=null;snapLines={x:[],y:[]};canvas.classList.remove("dragging");if(moved)markDirty();else render();updateUI()}
+canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);canvas.addEventListener("lostpointercapture",endDrag);
+function updateSubscription(){let el=$("subscriptionStatus");if(isPro()){let days=Math.ceil((storageData.proUntil-Date.now())/86400000);el.textContent=`Pro активен до ${new Date(storageData.proUntil).toLocaleDateString("ru-RU")} (осталось ${days} дней)`;el.className="subscription-status active"}else if(storageData.proUntil>0){el.textContent="Подписка истекла. Активируйте новый код Pro.";el.className="subscription-status expired"}else{el.textContent="Pro не активирован.";el.className="subscription-status"}}
+function updateUI(){let pro=isPro();if(wasPro&&!pro){previewReady=false;render()}wasPro=pro;let lock=!pro&&remaining()===0&&!previewReady;canvasWrap.classList.toggle("locked",lock);canvasWrap.classList.toggle("focus-blur",!pageHasFocus);$("downloadBtn").disabled=!pro&&!previewReady;$("createBtn").disabled=!pro&&remaining()===0;$("createBtn").textContent=pro?"Создать карточку":remaining()>0?`Создать карточку (осталось ${remaining()} из 3)`:"Бесплатный лимит исчерпан";$("remainingText").textContent=pro?"Pro: безлимитное создание карточек":`Бесплатно осталось: ${remaining()} из 3`;$("mainStatus").textContent=pro?"Pro активен":"Бесплатный режим";$("mainStatus").classList.toggle("pro",pro);updateSubscription()}
+function createCard(){if(!pageHasFocus)return;if(!isPro()){if(remaining()<=0)return;storageData.usedCount=Math.min(3,storageData.usedCount+1);saveStorage()}previewReady=true;snapLines={x:[],y:[]};render();updateUI()}
+function download(){if(!pageHasFocus)return;if(!isPro()&&!previewReady){alert("Сначала нажмите «Создать карточку».");return}render();let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);try{let url=canvas.toDataURL("image/png");if(ios){$("iosModal").classList.add("show");let win=window.open();if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}return}let a=document.createElement("a");a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";a.href=url;document.body.appendChild(a);a.click();a.remove()}catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}}
+function activate(){let code=$("proCodeInput").value.trim().toUpperCase();if(!/^CARD-2026-[A-Z0-9]{4}$/.test(code))return message("Неверный формат кода.","error");let hash=sha256(code);if(!VALID_HASHES.includes(hash))return message("Такого кода не существует.","error");if(storageData.usedHashes.includes(hash))return message("Этот код уже использован в данном браузере.","error");storageData.usedHashes.push(hash);storageData.proUntil=Date.now()+PRO_DURATION;saveStorage();wasPro=true;previewReady=true;$("proCodeInput").value="";message("Pro успешно активирован на 30 дней!","success");render();updateUI()}
+function message(t,c){$("codeMessage").textContent=t;$("codeMessage").className="message "+c}
+$("addTextBtn").addEventListener("click",addText);$("resetPositionsBtn").addEventListener("click",resetLayout);$("resetLayoutBtn").addEventListener("click",resetLayout);$("squareBtn").addEventListener("click",()=>setFormat("square"));$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));$("createBtn").addEventListener("click",createCard);$("downloadBtn").addEventListener("click",download);$("activateBtn").addEventListener("click",activate);$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
+document.querySelectorAll("[data-align]").forEach(btn=>btn.addEventListener("click",()=>applyAlign(btn.dataset.align)));
+$("centerCanvasBtn").addEventListener("click",()=>{let b=needActive();if(!b)return;let q=bounds(b);b.x=(canvas.width-q.w)/2;b.y=(canvas.height-q.h)/2;clampBlock(b);markDirty();selectBlock(b.id)});
+$("allCenterBtn").addEventListener("click",()=>alignAll("center"));$("allLeftBtn").addEventListener("click",()=>alignAll("left"));$("allRightBtn").addEventListener("click",()=>alignAll("right"));$("distributeBtn").addEventListener("click",distribute);
+$("bgColorInput").addEventListener("input",()=>{selectedGradient=-1;uploadedImage=null;$("imageInput").value="";document.querySelectorAll(".gradient-option").forEach(b=>b.classList.remove("active"));markDirty()});
+document.querySelectorAll(".gradient-option").forEach(btn=>btn.addEventListener("click",()=>{selectedGradient=+btn.dataset.gradient;uploadedImage=null;$("imageInput").value="";document.querySelectorAll(".gradient-option").forEach(b=>b.classList.toggle("active",b===btn));markDirty()}));
+$("imageInput").addEventListener("change",e=>{let file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert("Выберите изображение.");e.target.value="";return}let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{uploadedImage=img;selectedGradient=-1;document.querySelectorAll(".gradient-option").forEach(b=>b.classList.remove("active"));markDirty()};img.onerror=()=>alert("Не удалось загрузить изображение.");img.src=reader.result};reader.onerror=()=>alert("Ошибка чтения файла.");reader.readAsDataURL(file);markDirty()});
+$("proCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")activate()});$("proCodeInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+function setFocus(f){pageHasFocus=f;canvasWrap.classList.toggle("focus-blur",!f);updateUI()}
+document.addEventListener("visibilitychange",()=>setFocus(document.visibilityState!=="hidden"));window.addEventListener("blur",()=>setFocus(false));window.addEventListener("focus",()=>{if(document.visibilityState!=="hidden")setFocus(true)});
+setInterval(updateUI,60000);
+renderEditor();render();updateUI();
 </script>
 </body>
 </html>
