@@ -1,0 +1,1284 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Конструктор карточек</title>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #172033;
+    }
+
+    body {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 28px 20px 50px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -.7px;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #788196;
+      font-size: 14px;
+    }
+
+    .status {
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: #e9edf5;
+      color: #4c5870;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status.pro { color: #116b46; background: #dff8eb; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel, .pro-panel {
+      background: #fff;
+      border: 1px solid #e8ebf2;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 30px rgba(25,39,70,.045);
+    }
+
+    .panel h2, .pro-panel h2 {
+      margin: 0 0 18px;
+      font-size: 19px;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #5e687d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input, .field textarea, .field select {
+      display: block;
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #dfe4ed;
+      border-radius: 11px;
+      outline: none;
+      background: #fbfcfe;
+      color: #172033;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: #6b7cff;
+      box-shadow: 0 0 0 3px rgba(107,124,255,.12);
+    }
+
+    .field textarea { min-height: 78px; resize: vertical; }
+    .field input[type="color"] { height: 45px; padding: 5px; cursor: pointer; }
+    .field input[type="range"] { padding: 0; accent-color: #596cff; }
+    .field input[type="file"] { padding: 9px; font-size: 13px; }
+
+    .two-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: #8a93a5;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .size-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .size-switch button {
+      padding: 11px;
+      border: 1px solid #dfe4ed;
+      border-radius: 10px;
+      background: #f8f9fc;
+      color: #657087;
+      font-weight: 700;
+    }
+
+    .size-switch button.active {
+      background: #edf0ff;
+      color: #4658e8;
+      border-color: #aab4ff;
+    }
+
+    .gradient-list { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    .gradient-option {
+      width: 42px;
+      height: 42px;
+      border: 3px solid white;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px #dce1eb;
+      cursor: pointer;
+    }
+
+    .gradient-option.active { box-shadow: 0 0 0 2px #596cff; }
+
+    .preview-panel { position: sticky; top: 16px; }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preview-head h2 { margin: 0; }
+
+    .preview-size {
+      color: #929bad;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #edf0f5;
+      box-shadow: 0 5px 22px rgba(20,30,55,.12);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: filter .2s ease;
+    }
+
+    .canvas-wrap.dirty canvas { filter: blur(10px); }
+    .canvas-wrap.locked canvas { filter: blur(14px); }
+    .canvas-wrap.focus-blur canvas { filter: blur(16px); }
+
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: rgba(245,247,252,.58);
+      backdrop-filter: blur(2px);
+      z-index: 3;
+    }
+
+    .canvas-wrap.dirty .hint-overlay { display: flex; }
+    .canvas-wrap.locked .lock-overlay {
+      display: flex;
+      background: rgba(239,242,249,.78);
+    }
+
+    .canvas-wrap.focus-blur .focus-overlay {
+      display: flex;
+      background: rgba(239,242,249,.88);
+      z-index: 5;
+    }
+
+    .overlay-content { max-width: 310px; color: #263149; }
+    .overlay-icon { margin-bottom: 10px; font-size: 38px; }
+
+    .overlay-content strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 19px;
+    }
+
+    .overlay-content span {
+      display: block;
+      color: #69758b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 14px 15px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform .15s, opacity .15s, background .15s;
+    }
+
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: #596cff; color: white; }
+    .btn-primary:hover { background: #4658ed; }
+    .btn-dark { background: #172033; color: white; }
+    .btn-green { background: #13a66b; color: white; }
+    .btn:disabled { cursor: not-allowed; opacity: .42; transform: none; }
+    .full { width: 100%; }
+
+    .remaining {
+      margin-top: 12px;
+      color: #758096;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pro-panel { margin-top: 22px; }
+    .pro-panel h2 { margin-bottom: 7px; }
+
+    .pro-description {
+      margin: 0 0 15px;
+      color: #788196;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .buy-link {
+      display: block;
+      margin-bottom: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #172033;
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .buy-link:hover { background: #2b3854; }
+
+    .code-row {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      gap: 9px;
+    }
+
+    .code-row input {
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid #dfe4ed;
+      border-radius: 11px;
+      outline: none;
+      background: #fbfcfe;
+      text-transform: uppercase;
+    }
+
+    .code-row input:focus { border-color: #6b7cff; }
+
+    .message {
+      min-height: 18px;
+      margin-top: 11px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error { color: #d34242; }
+    .message.success { color: #138052; }
+
+    .subscription-status {
+      margin-top: 12px;
+      color: #667187;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .subscription-status.active { color: #138052; font-weight: 700; }
+    .subscription-status.expired { color: #d34242; font-weight: 700; }
+
+    .small-note {
+      margin-top: 13px;
+      color: #9aa2b1;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview-panel { position: static; grid-row: 1; }
+      .canvas-wrap { max-width: 560px; }
+    }
+
+    @media (max-width: 520px) {
+      .app { padding: 18px 12px 35px; }
+      .brand h1 { font-size: 23px; }
+      .panel, .pro-panel { padding: 16px; border-radius: 16px; }
+      .preview-actions { grid-template-columns: 1fr; }
+      .preview-actions .btn { min-height: 50px; }
+      .code-row { grid-template-columns: 1fr; }
+      .code-row .btn { min-height: 48px; }
+      .two-fields { gap: 8px; }
+      .topbar { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Конструктор карточек</h1>
+        <p>Создавай изображения для своих товаров</p>
+      </div>
+      <div class="status" id="mainStatus">Бесплатный режим</div>
+    </header>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Настройки карточки</h2>
+
+        <div class="size-switch">
+          <button type="button" class="active" id="squareBtn">1:1 Квадрат</button>
+          <button type="button" id="verticalBtn">3:4 Вертикальная</button>
+        </div>
+
+        <div class="field">
+          <label for="titleInput">Главный заголовок</label>
+          <input id="titleInput" type="text" maxlength="70" value="НОВИНКА">
+        </div>
+
+        <div class="field">
+          <label for="subtitleInput">Подзаголовок</label>
+          <textarea id="subtitleInput" maxlength="140">Стильный аксессуар для вашего дома</textarea>
+        </div>
+
+        <div class="two-fields">
+          <div class="field">
+            <label for="priceInput">Новая цена</label>
+            <input id="priceInput" type="text" maxlength="20" value="1 490 ₽">
+          </div>
+          <div class="field">
+            <label for="oldPriceInput">Старая цена</label>
+            <input id="oldPriceInput" type="text" maxlength="20" value="2 490 ₽">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="contactInput">Дополнительная надпись</label>
+          <input id="contactInput" type="text" maxlength="50" value="КАЧЕСТВО И СТИЛЬ">
+        </div>
+
+        <div class="field">
+          <label for="fontSizeInput">Размер заголовка: <span id="fontSizeValue">76</span></label>
+          <input id="fontSizeInput" type="range" min="35" max="120" value="76">
+        </div>
+
+        <div class="field">
+          <label for="textColorInput">Цвет текста</label>
+          <input id="textColorInput" type="color" value="#ffffff">
+        </div>
+
+        <div class="field">
+          <label>Готовые фоны</label>
+          <div class="gradient-list">
+            <button type="button" class="gradient-option active" data-gradient="0"
+              style="background:linear-gradient(135deg,#596cff,#a64bff)" aria-label="Фиолетовый фон"></button>
+            <button type="button" class="gradient-option" data-gradient="1"
+              style="background:linear-gradient(135deg,#ff784f,#ffbd59)" aria-label="Оранжевый фон"></button>
+            <button type="button" class="gradient-option" data-gradient="2"
+              style="background:linear-gradient(135deg,#102c45,#168c91)" aria-label="Морской фон"></button>
+            <button type="button" class="gradient-option" data-gradient="3"
+              style="background:linear-gradient(135deg,#202020,#606060)" aria-label="Серый фон"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bgColorInput">Или выбери однотонный фон</label>
+          <input id="bgColorInput" type="color" value="#596cff">
+        </div>
+
+        <div class="field">
+          <label for="imageInput">Загрузить своё фоновое изображение</label>
+          <input id="imageInput" type="file" accept="image/*">
+          <div class="hint">Изображение будет использовано как фон карточки.</div>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="preview-head">
+          <h2>Предпросмотр</h2>
+          <span class="preview-size" id="previewSize">1080 × 1080</span>
+        </div>
+
+        <div class="canvas-wrap dirty" id="canvasWrap">
+          <canvas id="cardCanvas" width="1080" height="1080"></canvas>
+
+          <div class="preview-overlay hint-overlay">
+            <div class="overlay-content">
+              <div class="overlay-icon">✏️</div>
+              <strong>Предпросмотр скрыт</strong>
+              <span>Нажмите «Создать карточку», чтобы увидеть чистый результат.</span>
+            </div>
+          </div>
+
+          <div class="preview-overlay lock-overlay">
+            <div class="overlay-content">
+              <div class="overlay-icon">🔒</div>
+              <strong>Бесплатный лимит исчерпан</strong>
+              <span>Активируйте Pro, чтобы продолжить создавать и скачивать карточки.</span>
+            </div>
+          </div>
+
+          <div class="preview-overlay focus-overlay">
+            <div class="overlay-content">
+              <div class="overlay-icon">👀</div>
+              <strong>Вернитесь на страницу</strong>
+              <span>Предпросмотр временно скрыт.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <button type="button" class="btn btn-primary" id="createBtn">Создать карточку</button>
+          <button type="button" class="btn btn-dark" id="downloadBtn" disabled>Скачать PNG</button>
+        </div>
+
+        <div class="remaining" id="remainingText">Бесплатно осталось: 3 из 3</div>
+      </section>
+    </div>
+
+    <section class="pro-panel">
+      <h2>Открыть полный доступ</h2>
+      <p class="pro-description">
+        Pro открывает безлимитное создание карточек на 30 дней.
+        После активации лимит бесплатных карточек не ограничивает работу, пока подписка активна.
+      </p>
+
+      <a class="buy-link" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">
+        Купить Pro — 490 ₽/мес
+      </a>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="proCodeInput">Ввести код Pro</label>
+        <div class="code-row">
+          <input id="proCodeInput" type="text" placeholder="CARD-2026-XXXX"
+            maxlength="14" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-green" id="activateBtn">Активировать</button>
+        </div>
+      </div>
+
+      <div class="message" id="codeMessage" aria-live="polite"></div>
+      <div class="subscription-status" id="subscriptionStatus"></div>
+
+      <div class="small-note">
+        Каждый код можно активировать только один раз в данном браузере.
+        Срок подписки начинается в момент активации.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // =====================================================
+    // SHA-256 ХЭШИ 30 КОДОВ
+    // =====================================================
+
+    const VALID_HASHES = [
+      "ca0d928c20fafd926bf84fc53122eac7981346c1b0b1a9100d6ede2463383516",
+      "ac067398f950caac9e8ea251567fed39b162318480f985e74615b21581b42fc3",
+      "19e9e410765f9c13eaf64473a4ab6a06b4501f39d6361e047a75e416b83592ce",
+      "70c4ed51a1f2d9c1a3c9ece2ada68c118c4745ef93b82da18172ae9c666d189a",
+      "ce82251636441ab974726412becd428aab29a76155fa82899d52cc64fffe360d",
+      "cd51a980c862ef9a89274b0c3e5b7b7b3320ea01fe81160d42600464ba3034ba",
+      "55f4b53767326bbe6490b67360d58c7ff6b8c5c5c7bd54b03b748313cf9b71c5",
+      "fb942c310c93c87c917a4d982ff358cfe5463d0441a30a2eb13df896bb9ba9b6",
+      "a10efe540cd2e8ef23e5459a402ffd749e735719580d8b7b3acd4b2cb84e108e",
+      "97246a7c778e5776ae37cba0f0dc2da36efa4f71f256b4e4c1bd2bb117524a00",
+      "bed24dadf3036e930cf0e0697082705604dee4018052a6523a1a434378af27f8",
+      "2cf16fa567fd57ea3603dc2688e42e45aef2f884129e27d2e0c69f7b587c2ba9",
+      "aa2442ceff65aa808187efdbd9fdb8634606fe2f89bfea0c9535dff7993e9564",
+      "629e49d8900b23baf690f806ce30ad52883c72980e45d9c20371c2279cdb22dc",
+      "fe2afc7ae668ca3382ee576e813c122496004b4b66f74b4ed645068a70ffc396",
+      "2565932d655eb1d28bd3a7c4251b31e7d0de518b0e1769d495a13ed490bd5cf7",
+      "933ae521be9cdbcd585a70233421786a796d4499cb8cc03effc05b4eb5d84d4b",
+      "f3afad449f2f73d22621d0161ffb93d960029d16f4bd3a0bf4e7a516f4465e65",
+      "1e00693b5e701a79fad157aaa5bdab480444f7bbb09efcf6cccf264f54bb4e3f",
+      "6e61fea79087dc0c1af68542985d6c4946bad94a86ecb0e14386c0b681ede6de",
+      "adae2a2a854c591bb05537148e4a232c0fc72a22cf3d66418fdbcbf108383cd6",
+      "4bd07509dabd7ad2d4a44f7516355e14cc07536839cefca4864101549b51534a",
+      "33fd9cbf440f42a8c7644067ef3e0d22252662d556b667d72bc277a308ca18d0",
+      "29b082b3807e32ba383d4ba87d45a8ed9e909c17c11b90309cb1499988722450",
+      "5effe846426e0aebc87c114f38d59a5ebeddd395e1c1606f1c74597cd81e7f38",
+      "c567c7c7537d963dc7b2b4a3d014b19992cbccc86f8d698a1616b333bbbaf4a6",
+      "c9464858d43a3fbc6f8df0dd644716340c6045637398bcd0d22d8dd818dc0e8e",
+      "6c88b31d1c030ba1ce6b894a2f6389ab1cfec5c13f266b0c4f97d1d2e7021c8e",
+      "b6d130630a34728259d4baf6ec18fcadbc7964e8af41657bf85bc0ef3d080dc5",
+      "7dd8dd204f5fd155b580fe8a096b1572d06e09f4b28aa397a486c106d3d13c93"
+    ];
+
+    // =====================================================
+    // САМОСТОЯТЕЛЬНАЯ ФУНКЦИЯ SHA-256
+    // =====================================================
+
+    function sha256(message) {
+      const text = unescape(encodeURIComponent(String(message)));
+      const words = [];
+      const bitLength = text.length * 8;
+
+      for (let i = 0; i < text.length; i++) {
+        words[i >> 2] = (words[i >> 2] || 0) |
+          (text.charCodeAt(i) << (24 - (i % 4) * 8));
+      }
+
+      words[bitLength >> 5] = (words[bitLength >> 5] || 0) |
+        (0x80 << (24 - bitLength % 32));
+
+      const finalIndex = (((bitLength + 64) >> 9) << 4) + 15;
+      words[finalIndex] = bitLength;
+
+      const K = [];
+      const H = [];
+      let primeCount = 0;
+
+      for (let candidate = 2; primeCount < 64; candidate++) {
+        let prime = true;
+
+        for (let divisor = 2; divisor * divisor <= candidate; divisor++) {
+          if (candidate % divisor === 0) {
+            prime = false;
+            break;
+          }
+        }
+
+        if (prime) {
+          if (primeCount < 8) {
+            H[primeCount] = (Math.sqrt(candidate) * 4294967296) | 0;
+          }
+
+          K[primeCount] = (Math.cbrt(candidate) * 4294967296) | 0;
+          primeCount++;
+        }
+      }
+
+      const W = new Array(64);
+
+      function rotateRight(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+
+      for (let offset = 0; offset < words.length; offset += 16) {
+        const oldH = H.slice();
+
+        for (let i = 0; i < 64; i++) {
+          if (i < 16) {
+            W[i] = words[offset + i] | 0;
+          } else {
+            const x = W[i - 15];
+            const y = W[i - 2];
+
+            const s0 = rotateRight(x, 7) ^
+              rotateRight(x, 18) ^ (x >>> 3);
+
+            const s1 = rotateRight(y, 17) ^
+              rotateRight(y, 19) ^ (y >>> 10);
+
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+          }
+
+          const a = H[0], b = H[1], c = H[2], d = H[3];
+          const e = H[4], f = H[5], g = H[6], h = H[7];
+
+          const S1 = rotateRight(e, 6) ^
+            rotateRight(e, 11) ^ rotateRight(e, 25);
+
+          const choice = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + choice + K[i] + W[i]) | 0;
+
+          const S0 = rotateRight(a, 2) ^
+            rotateRight(a, 13) ^ rotateRight(a, 22);
+
+          const majority = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + majority) | 0;
+
+          H[7] = g;
+          H[6] = f;
+          H[5] = e;
+          H[4] = (d + temp1) | 0;
+          H[3] = c;
+          H[2] = b;
+          H[1] = a;
+          H[0] = (temp1 + temp2) | 0;
+        }
+
+        for (let i = 0; i < 8; i++) {
+          H[i] = (H[i] + oldH[i]) | 0;
+        }
+      }
+
+      return H.map(value =>
+        (value >>> 0).toString(16).padStart(8, "0")
+      ).join("");
+    }
+
+    // =====================================================
+    // НАСТРОЙКИ И LOCALSTORAGE
+    // =====================================================
+
+    const STORAGE_KEY = "card_constructor_data_v2";
+    const FREE_LIMIT = 3;
+    const PRO_DURATION = 30 * 24 * 60 * 60 * 1000;
+
+    function readStorage() {
+      let data = {};
+
+      try {
+        data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (error) {
+        data = {};
+      }
+
+      return {
+        usedCount: Math.max(0, Math.min(FREE_LIMIT, Number(data.usedCount) || 0)),
+        proUntil: Math.max(0, Number(data.proUntil) || 0),
+        usedHashes: Array.isArray(data.usedHashes) ? data.usedHashes : []
+      };
+    }
+
+    let storageData = readStorage();
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(storageData));
+      } catch (error) {
+        console.warn("Не удалось сохранить данные в localStorage.", error);
+      }
+    }
+
+    function isProActive() {
+      return Date.now() < storageData.proUntil;
+    }
+
+    function getRemainingCount() {
+      return Math.max(0, FREE_LIMIT - storageData.usedCount);
+    }
+
+    // Запоминаем состояние Pro, чтобы правильно обработать момент истечения.
+    let wasProActive = isProActive();
+
+    // =====================================================
+    // ЭЛЕМЕНТЫ И СОСТОЯНИЕ РЕДАКТОРА
+    // =====================================================
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("cardCanvas");
+    const ctx = canvas.getContext("2d");
+    const canvasWrap = $("canvasWrap");
+
+    let selectedGradient = 0;
+    let uploadedImage = null;
+    let cardFormat = "square";
+    let previewReady = false;
+    let pageHasFocus = document.visibilityState !== "hidden";
+
+    const gradients = [
+      ["#596cff", "#a64bff"],
+      ["#ff784f", "#ffbd59"],
+      ["#102c45", "#168c91"],
+      ["#202020", "#606060"]
+    ];
+
+    function getEditorData() {
+      return {
+        title: $("titleInput").value.trim(),
+        subtitle: $("subtitleInput").value.trim(),
+        price: $("priceInput").value.trim(),
+        oldPrice: $("oldPriceInput").value.trim(),
+        contact: $("contactInput").value.trim(),
+        fontSize: Number($("fontSizeInput").value),
+        textColor: $("textColorInput").value,
+        bgColor: $("bgColorInput").value
+      };
+    }
+
+    // =====================================================
+    // ОТРИСОВКА CANVAS
+    // =====================================================
+
+    function drawCoverImage(image) {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const scale = Math.max(cw / image.width, ch / image.height);
+      const width = image.width * scale;
+      const height = image.height * scale;
+
+      ctx.drawImage(image, (cw - width) / 2, (ch - height) / 2, width, height);
+    }
+
+    function roundedRect(x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines) {
+      if (!text) return y;
+
+      const words = text.split(/\s+/);
+      let line = "";
+      let lineCount = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? line + " " + words[i] : words[i];
+
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          y += lineHeight;
+          lineCount++;
+
+          if (lineCount >= maxLines) return y;
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+
+      if (line && lineCount < maxLines) {
+        ctx.fillText(line, x, y);
+        y += lineHeight;
+      }
+
+      return y;
+    }
+
+    function renderCard() {
+      const data = getEditorData();
+      const cw = canvas.width;
+      const ch = canvas.height;
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (uploadedImage) {
+        drawCoverImage(uploadedImage);
+
+        const shade = ctx.createLinearGradient(0, 0, 0, ch);
+        shade.addColorStop(0, "rgba(0,0,0,0.12)");
+        shade.addColorStop(1, "rgba(0,0,0,0.58)");
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, cw, ch);
+      } else {
+        const colors = selectedGradient >= 0
+          ? gradients[selectedGradient]
+          : [data.bgColor, data.bgColor];
+
+        const gradient = ctx.createLinearGradient(0, 0, cw, ch);
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(1, colors[1]);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      const margin = cw * .075;
+      const textColor = data.textColor;
+
+      ctx.fillStyle = "rgba(255,255,255,.16)";
+      roundedRect(margin, margin, cw * .19, 10, 5);
+      ctx.fill();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = `900 ${data.fontSize}px Arial, sans-serif`;
+
+      let titleY = ch * .31;
+      titleY = drawWrappedText(
+        data.title.toUpperCase(),
+        margin,
+        titleY,
+        cw - margin * 2,
+        data.fontSize * 1.12,
+        3
+      );
+
+      if (data.subtitle) {
+        ctx.font = `500 ${Math.round(cw * .035)}px Arial, sans-serif`;
+        ctx.fillStyle = textColor;
+        ctx.globalAlpha = .9;
+
+        drawWrappedText(
+          data.subtitle,
+          margin,
+          titleY + ch * .025,
+          cw - margin * 2,
+          cw * .048,
+          4
+        );
+
+        ctx.globalAlpha = 1;
+      }
+
+      if (data.price || data.oldPrice) {
+        const boxY = ch * .69;
+        const boxW = cw * .56;
+        const boxH = ch * .115;
+
+        ctx.fillStyle = "rgba(255,255,255,.94)";
+        roundedRect(margin, boxY, boxW, boxH, 22);
+        ctx.fill();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#182033";
+        ctx.font = `900 ${Math.round(cw * .055)}px Arial, sans-serif`;
+
+        if (data.price) {
+          ctx.fillText(data.price, margin + 24, boxY + boxH * .65);
+        }
+
+        if (data.oldPrice) {
+          ctx.font = `500 ${Math.round(cw * .027)}px Arial, sans-serif`;
+          ctx.fillStyle = "#9299a8";
+
+          const oldX = margin + 24;
+          const oldY = boxY + boxH * .88;
+
+          ctx.fillText(data.oldPrice, oldX, oldY);
+
+          const oldWidth = ctx.measureText(data.oldPrice).width;
+          ctx.strokeStyle = "#e34c4c";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(oldX, oldY - 8);
+          ctx.lineTo(oldX + oldWidth, oldY - 8);
+          ctx.stroke();
+        }
+      }
+
+      if (data.contact) {
+        ctx.textAlign = "left";
+        ctx.fillStyle = textColor;
+        ctx.font = `800 ${Math.round(cw * .026)}px Arial, sans-serif`;
+        ctx.fillText(data.contact.toUpperCase(), margin, ch * .91);
+      }
+
+      // Водяных знаков и дополнительных плашек нет.
+    }
+
+    // =====================================================
+    // СТАТУС ПОДПИСКИ
+    // =====================================================
+
+    function formatDate(timestamp) {
+      return new Date(timestamp).toLocaleDateString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    function updateSubscriptionStatus() {
+      const element = $("subscriptionStatus");
+      const now = Date.now();
+
+      if (storageData.proUntil > now) {
+        const daysLeft = Math.ceil(
+          (storageData.proUntil - now) / (24 * 60 * 60 * 1000)
+        );
+
+        element.textContent =
+          `Pro активен до ${formatDate(storageData.proUntil)} (осталось ${daysLeft} дней)`;
+
+        element.className = "subscription-status active";
+      } else if (storageData.proUntil > 0) {
+        element.textContent =
+          "Подписка истекла. Для продолжения активируйте новый код Pro.";
+
+        element.className = "subscription-status expired";
+      } else {
+        element.textContent = "Pro не активирован.";
+        element.className = "subscription-status";
+      }
+    }
+
+    // =====================================================
+    // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА И ПРОВЕРКА ИСТЕЧЕНИЯ PRO
+    // =====================================================
+
+    function updateInterface() {
+      const pro = isProActive();
+
+      // Если Pro только что закончился, старое Pro-превью больше не считается готовым.
+      if (wasProActive && !pro) {
+        previewReady = false;
+        renderCard();
+      }
+
+      wasProActive = pro;
+
+      const remaining = getRemainingCount();
+      const locked = !pro && remaining === 0 && !previewReady;
+      const dirty = !pro && remaining > 0 && !previewReady;
+
+      canvasWrap.classList.toggle("locked", locked);
+      canvasWrap.classList.toggle("dirty", dirty);
+      canvasWrap.classList.toggle("focus-blur", !pageHasFocus);
+
+      $("downloadBtn").disabled = !pro && !previewReady;
+
+      const createBtn = $("createBtn");
+
+      if (pro) {
+        createBtn.textContent = "Создать карточку";
+        createBtn.disabled = false;
+      } else if (remaining > 0) {
+        createBtn.textContent = `Создать карточку (осталось ${remaining} из 3)`;
+        createBtn.disabled = previewReady;
+      } else {
+        createBtn.textContent = "Бесплатный лимит исчерпан";
+        createBtn.disabled = true;
+      }
+
+      $("remainingText").textContent = pro
+        ? "Pro: безлимитное создание карточек"
+        : `Бесплатно осталось: ${remaining} из 3`;
+
+      const mainStatus = $("mainStatus");
+
+      if (pro) {
+        mainStatus.textContent = "Pro активен";
+        mainStatus.classList.add("pro");
+      } else {
+        mainStatus.textContent = "Бесплатный режим";
+        mainStatus.classList.remove("pro");
+      }
+
+      updateSubscriptionStatus();
+    }
+
+    function markDirty() {
+      previewReady = false;
+      renderCard();
+      updateInterface();
+    }
+
+    // =====================================================
+    // СОЗДАНИЕ КАРТОЧКИ
+    // =====================================================
+
+    function createCard() {
+      if (!pageHasFocus) return;
+
+      if (isProActive()) {
+        previewReady = true;
+        renderCard();
+        updateInterface();
+        return;
+      }
+
+      if (getRemainingCount() <= 0) {
+        updateInterface();
+        return;
+      }
+
+      storageData.usedCount = Math.min(FREE_LIMIT, storageData.usedCount + 1);
+      saveStorage();
+
+      previewReady = true;
+      renderCard();
+      updateInterface();
+    }
+
+    // =====================================================
+    // СКАЧИВАНИЕ PNG
+    // =====================================================
+
+    function downloadPNG() {
+      if (!pageHasFocus) return;
+      if (!isProActive() && !previewReady) return;
+
+      renderCard();
+
+      try {
+        const link = document.createElement("a");
+        link.download = cardFormat === "square"
+          ? "card-1080x1080.png"
+          : "card-1080x1440.png";
+
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } catch (error) {
+        alert("Не удалось скачать изображение. Попробуйте ещё раз.");
+      }
+    }
+
+    // =====================================================
+    // АКТИВАЦИЯ PRO
+    // =====================================================
+
+    function showCodeMessage(message, type) {
+      const element = $("codeMessage");
+      element.textContent = message;
+      element.className = "message " + (type || "");
+    }
+
+    function activatePro() {
+      const input = $("proCodeInput");
+      const code = input.value.trim().toUpperCase();
+
+      if (!/^CARD-2026-[A-Z0-9]{4}$/.test(code)) {
+        showCodeMessage("Неверный формат кода. Проверьте ввод.", "error");
+        return;
+      }
+
+      const hash = sha256(code);
+
+      if (!VALID_HASHES.includes(hash)) {
+        showCodeMessage("Такого кода не существует.", "error");
+        return;
+      }
+
+      if (storageData.usedHashes.includes(hash)) {
+        showCodeMessage("Этот код уже был использован в данном браузере.", "error");
+        return;
+      }
+
+      storageData.usedHashes.push(hash);
+      storageData.proUntil = Date.now() + PRO_DURATION;
+
+      saveStorage();
+
+      wasProActive = true;
+      previewReady = true;
+      input.value = "";
+
+      showCodeMessage("Pro успешно активирован на 30 дней!", "success");
+
+      renderCard();
+      updateInterface();
+    }
+
+    // =====================================================
+    // ФОРМАТ КАРТОЧКИ
+    // =====================================================
+
+    function setFormat(format) {
+      cardFormat = format;
+
+      if (format === "square") {
+        canvas.width = 1080;
+        canvas.height = 1080;
+
+        $("squareBtn").classList.add("active");
+        $("verticalBtn").classList.remove("active");
+        $("previewSize").textContent = "1080 × 1080";
+      } else {
+        canvas.width = 1080;
+        canvas.height = 1440;
+
+        $("verticalBtn").classList.add("active");
+        $("squareBtn").classList.remove("active");
+        $("previewSize").textContent = "1080 × 1440";
+      }
+
+      markDirty();
+    }
+
+    // =====================================================
+    // ОБРАБОТЧИКИ ПОЛЕЙ
+    // =====================================================
+
+    [
+      "titleInput",
+      "subtitleInput",
+      "priceInput",
+      "oldPriceInput",
+      "contactInput",
+      "fontSizeInput",
+      "textColorInput",
+      "bgColorInput"
+    ].forEach(id => {
+      $(id).addEventListener("input", () => {
+        if (id === "fontSizeInput") {
+          $("fontSizeValue").textContent = $("fontSizeInput").value;
+        }
+
+        if (id === "bgColorInput") {
+          selectedGradient = -1;
+          uploadedImage = null;
+          $("imageInput").value = "";
+
+          document.querySelectorAll(".gradient-option").forEach(button => {
+            button.classList.remove("active");
+          });
+        }
+
+        markDirty();
+      });
+    });
+
+    $("squareBtn").addEventListener("click", () => setFormat("square"));
+    $("verticalBtn").addEventListener("click", () => setFormat("vertical"));
+
+    document.querySelectorAll(".gradient-option").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedGradient = Number(button.dataset.gradient);
+        uploadedImage = null;
+        $("imageInput").value = "";
+
+        document.querySelectorAll(".gradient-option").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        markDirty();
+      });
+    });
+
+    $("imageInput").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        alert("Пожалуйста, выберите файл изображения.");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const image = new Image();
+
+        image.onload = () => {
+          uploadedImage = image;
+          selectedGradient = -1;
+
+          document.querySelectorAll(".gradient-option").forEach(item => {
+            item.classList.remove("active");
+          });
+
+          markDirty();
+        };
+
+        image.onerror = () => alert("Не удалось загрузить это изображение.");
+        image.src = reader.result;
+      };
+
+      reader.onerror = () => alert("Ошибка чтения файла.");
+      reader.readAsDataURL(file);
+      markDirty();
+    });
+
+    $("createBtn").addEventListener("click", createCard);
+    $("downloadBtn").addEventListener("click", downloadPNG);
+    $("activateBtn").addEventListener("click", activatePro);
+
+    $("proCodeInput").addEventListener("keydown", event => {
+      if (event.key === "Enter") activatePro();
+    });
+
+    $("proCodeInput").addEventListener("input", event => {
+      event.target.value = event.target.value.toUpperCase();
+    });
+
+    // =====================================================
+    // СВОРАЧИВАНИЕ ВКЛАДКИ / ПОТЕРЯ ФОКУСА
+    // =====================================================
+
+    function setPageFocus(focused) {
+      pageHasFocus = focused;
+      canvasWrap.classList.toggle("focus-blur", !focused);
+      updateInterface();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      setPageFocus(document.visibilityState !== "hidden");
+    });
+
+    window.addEventListener("blur", () => setPageFocus(false));
+
+    window.addEventListener("focus", () => {
+      if (document.visibilityState !== "hidden") {
+        setPageFocus(true);
+      }
+    });
+
+    document.addEventListener("contextmenu", event => {
+      event.preventDefault();
+    });
+
+    // =====================================================
+    // АВТОМАТИЧЕСКАЯ ПРОВЕРКА ПОДПИСКИ
+    // Проверяем каждую минуту, чтобы вовремя отключить Pro.
+    // =====================================================
+
+    setInterval(() => {
+      updateInterface();
+    }, 60000);
+
+    // =====================================================
+    // ПЕРВЫЙ ЗАПУСК
+    // =====================================================
+
+    renderCard();
+    updateInterface();
+  </script>
+</body>
+</html>
