@@ -100,8 +100,20 @@ canvas.dragging{cursor:grabbing}
 <main class="app">
 <header>
  <div><h1>Конструктор карточек</h1><p>Создавай изображения для своих товаров</p></div>
- <div class="status" id="mainStatus">Бесплатный режим</div>
+ <div class="status" id="mainStatus">Войдите через Telegram</div>
 </header>
+<section class="panel" id="authPanel" style="margin-bottom:18px">
+ <h2>Вход через Telegram</h2>
+ <p class="pro-description">Войдите через Telegram, чтобы создавать карточки, использовать бесплатный лимит и синхронизировать Pro.</p>
+ <div id="telegramLogin">
+  <script async src="https://telegram.org/js/telegram-widget.js?22"
+   data-telegram-login="cardmaker_auth_bot"
+   data-size="large"
+   data-onauth="onTelegramAuth(user)"
+   data-request-access="write"></script>
+ </div>
+ <div class="subscription-status" id="authStatus" aria-live="polite">Вы не вошли.</div>
+</section>
 <div class="layout">
 <section class="panel">
  <h2>Редактор карточки</h2>
@@ -163,14 +175,14 @@ canvas.dragging{cursor:grabbing}
  <div class="preview-head"><h2>Предпросмотр</h2><span class="preview-size" id="previewSize">1080 × 1080</span></div>
  <div class="canvas-wrap" id="canvasWrap">
   <canvas id="cardCanvas" width="1080" height="1080"></canvas>
-  <div class="canvas-overlay lock-overlay"><div class="overlay-content"><div class="overlay-icon">🔒</div><strong>Бесплатный лимит исчерпан</strong><span>Активируйте Pro, чтобы продолжить создавать и скачивать карточки.</span></div></div>
+  <div class="canvas-overlay lock-overlay"><div class="overlay-content"><div class="overlay-icon">🔒</div><strong id="lockTitle">Требуется вход</strong><span id="lockDescription">Войдите через Telegram, чтобы создавать карточки.</span></div></div>
   <div class="canvas-overlay focus-overlay"><div class="overlay-content"><div class="overlay-icon">👀</div><strong>Вернитесь на страницу</strong><span>Предпросмотр временно скрыт.</span></div></div>
  </div>
  <div class="preview-actions">
   <button class="btn btn-primary" id="createBtn">Создать карточку</button>
   <button class="btn btn-dark" id="downloadBtn" disabled>Скачать PNG</button>
  </div>
- <div class="remaining" id="remainingText">Бесплатно осталось: 3 из 3</div>
+ <div class="remaining" id="remainingText">Войдите через Telegram, чтобы начать.</div>
 </section>
 </div>
 
@@ -183,7 +195,7 @@ canvas.dragging{cursor:grabbing}
  </div>
  <div class="message" id="codeMessage" aria-live="polite"></div>
  <div class="subscription-status" id="subscriptionStatus"></div>
- <div class="small-note">Каждый код можно активировать только один раз в данном браузере. Подписка действует 30 дней с момента активации.</div>
+ <div class="small-note">Код можно активировать один раз. Подписка Pro действует 30 дней с момента активации.</div>
 </section>
 </main>
 
@@ -191,48 +203,102 @@ canvas.dragging{cursor:grabbing}
 
 <script>
 "use strict";
-const VALID_HASHES=[
-"ca0d928c20fafd926bf84fc53122eac7981346c1b0b1a9100d6ede2463383516","ac067398f950caac9e8ea251567fed39b162318480f985e74615b21581b42fc3",
-"19e9e410765f9c13eaf64473a4ab6a06b4501f39d6361e047a75e416b83592ce","70c4ed51a1f2d9c1a3c9ece2ada68c118c4745ef93b82da18172ae9c666d189a",
-"ce82251636441ab974726412becd428aab29a76155fa82899d52cc64fffe360d","cd51a980c862ef9a89274b0c3e5b7b7b3320ea01fe81160d42600464ba3034ba",
-"55f4b53767326bbe6490b67360d58c7ff6b8c5c5c7bd54b03b748313cf9b71c5","fb942c310c93c87c917a4d982ff358cfe5463d0441a30a2eb13df896bb9ba9b6",
-"a10efe540cd2e8ef23e5459a402ffd749e735719580d8b7b3acd4b2cb84e108e","97246a7c778e5776ae37cba0f0dc2da36efa4f71f256b4e4c1bd2bb117524a00",
-"bed24dadf3036e930cf0e0697082705604dee4018052a6523a1a434378af27f8","2cf16fa567fd57ea3603dc2688e42e45aef2f884129e27d2e0c69f7b587c2ba9",
-"aa2442ceff65aa808187efdbd9fdb8634606fe2f89bfea0c9535dff7993e9564","629e49d8900b23baf690f806ce30ad52883c72980e45d9c20371c2279cdb22dc",
-"fe2afc7ae668ca3382ee576e813c122496004b4b66f74b4ed645068a70ffc396","2565932d655eb1d28bd3a7c4251b31e7d0de518b0e1769d495a13ed490bd5cf7",
-"933ae521be9cdbcd585a70233421786a796d4499cb8cc03effc05b4eb5d84d4b","f3afad449f2f73d22621d0161ffb93d960029d16f4bd3a0bf4e7a516f4465e65",
-"1e00693b5e701a79fad157aaa5bdab480444f7bbb09efcf6cccf264f54bb4e3f","6e61fea79087dc0c1af68542985d6c4946bad94a86ecb0e14386c0b681ede6de",
-"adae2a2a854c591bb05537148e4a232c0fc72a22cf3d66418fdbcbf108383cd6","4bd07509dabd7ad2d4a44f7516355e14cc07536839cefca4864101549b51534a",
-"33fd9cbf440f42a8c7644067ef3e0d22252662d556b667d72bc277a308ca18d0","29b082b3807e32ba383d4ba87d45a8ed9e909c17c11b90309cb1499988722450",
-"5effe846426e0aebc87c114f38d59a5ebeddd395e1c1606f1c74597cd81e7f38","c567c7c7537d963dc7b2b4a3d014b19992cbccc86f8d698a1616b333bbbaf4a6",
-"c9464858d43a3fbc6f8df0dd644716340c6045637398bcd0d22d8dd818dc0e8e","6c88b31d1c030ba1ce6b894a2f6389ab1cfec5c13f266b0c4f97d1d2e7021c8e",
-"b6d130630a34728259d4baf6ec18fcadbc7964e8af41657bf85bc0ef3d080dc5","7dd8dd204f5fd155b580fe8a096b1572d06e09f4b28aa397a486c106d3d13c93"
-];
+const API_BASE="https://card-maker-api.leo-obukhow.workers.dev";
+const SESSION_KEY="sessionToken";
+const $=id=>document.getElementById(id);
+const canvas=$("cardCanvas"),ctx=canvas.getContext("2d"),canvasWrap=$("canvasWrap");
+let sessionToken=localStorage.getItem(SESSION_KEY)||"";
+let profile=null,authenticated=false,serverRemaining=0,serverPro=false,serverProUntil=0;
+let limitGoalSent=false;
 
-function sha256(message){
- const text=unescape(encodeURIComponent(String(message))),words=[],bitLength=text.length*8;
- for(let i=0;i<text.length;i++)words[i>>2]=(words[i>>2]||0)|(text.charCodeAt(i)<<(24-(i%4)*8));
- words[bitLength>>5]=(words[bitLength>>5]||0)|(0x80<<(24-bitLength%32));
- words[(((bitLength+64)>>9)<<4)+15]=bitLength;
- const K=[],H=[];let count=0;
- for(let n=2;count<64;n++){let prime=true;for(let d=2;d*d<=n;d++)if(n%d===0){prime=false;break}if(prime){if(count<8)H[count]=(Math.sqrt(n)*4294967296)|0;K[count]=(Math.cbrt(n)*4294967296)|0;count++}}
- const W=new Array(64),rotr=(v,n)=>(v>>>n)|(v<<(32-n));
- for(let off=0;off<words.length;off+=16){const old=H.slice();for(let i=0;i<64;i++){if(i<16)W[i]=words[off+i]|0;else{let x=W[i-15],y=W[i-2];W[i]=(W[i-16]+(rotr(x,7)^rotr(x,18)^(x>>>3))+W[i-7]+(rotr(y,17)^rotr(y,19)^(y>>>10)))|0}
- let[a,b,c,d,e,f,g,h]=H,S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])|0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)|0;
- H[7]=g;H[6]=f;H[5]=e;H[4]=(d+t1)|0;H[3]=c;H[2]=b;H[1]=a;H[0]=(t1+t2)|0}
- for(let i=0;i<8;i++)H[i]=(H[i]+old[i])|0}
- return H.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
-}
-
-const STORAGE_KEY="card_constructor_data_v2",FREE_LIMIT=3,PRO_DURATION=30*86400000;
 function trackGoal(name){if(typeof window.ym==="function"){window.ym(115198554,"reachGoal",name)}}
-function readStorage(){let d={};try{d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){}return{usedCount:Math.max(0,Math.min(3,Number(d.usedCount)||0)),proUntil:Math.max(0,Number(d.proUntil)||0),usedHashes:Array.isArray(d.usedHashes)?d.usedHashes:[]}}
-let storageData=readStorage();
-function saveStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(storageData))}catch(e){console.warn("Не удалось сохранить данные",e)}}
-const isPro=()=>Date.now()<storageData.proUntil,remaining=()=>Math.max(0,3-storageData.usedCount);
-const $=id=>document.getElementById(id),canvas=$("cardCanvas"),ctx=canvas.getContext("2d"),canvasWrap=$("canvasWrap");
+async function apiRequest(path,method="GET",body=null){
+ const headers={};
+ if(sessionToken)headers.Authorization="Bearer "+sessionToken;
+ if(body!==null)headers["Content-Type"]="application/json";
+ const response=await fetch(API_BASE+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
+ let data={};try{data=await response.json()}catch(e){}
+ return {response,data};
+}
+function parseDate(value){
+ if(value===null||value===undefined||value==="")return 0;
+ if(typeof value==="number")return value<1e12?value*1000:value;
+ const parsed=Date.parse(value);return Number.isFinite(parsed)?parsed:0;
+}
+function firstDefined(obj,keys){
+ for(const key of keys){if(obj&&obj[key]!==undefined&&obj[key]!==null)return obj[key]}
+ return undefined;
+}
+function applyProfile(data={}){
+ profile=data;
+ const subscription=data.subscription||{};
+ const proUntil=parseDate(firstDefined(data,["proUntil","pro_until","proExpiresAt","pro_expires_at"]) ??
+                          firstDefined(subscription,["expiresAt","expires_at","proUntil","pro_until"]));
+ const activeValue=firstDefined(data,["isPro","proActive","pro_active"]) ??
+                   firstDefined(subscription,["active","isActive","is_active"]);
+ serverPro=activeValue===true||activeValue===1||activeValue==="true"||proUntil>Date.now();
+ serverProUntil=proUntil;
+ const rem=firstDefined(data,["remaining","freeRemaining","attemptsRemaining","free_remaining","remainingAttempts"]) ??
+           firstDefined(data.usage||{},["remaining","freeRemaining"]) ??
+           firstDefined(data.limits||{},["remaining","freeRemaining"]);
+ const used=firstDefined(data,["usedCount","used_count"]) ?? firstDefined(data.usage||{},["usedCount","used_count"]);
+ if(rem!==undefined&&Number.isFinite(Number(rem)))serverRemaining=Math.max(0,Math.min(3,Number(rem)));
+ else if(used!==undefined&&Number.isFinite(Number(used)))serverRemaining=Math.max(0,3-Number(used));
+ else if(serverPro)serverRemaining=3;
+ updateUI();
+ if(authenticated&&!serverPro&&serverRemaining===0&&!limitGoalSent){trackGoal("limit_reached");limitGoalSent=true}
+ if(serverRemaining>0||serverPro)limitGoalSent=false;
+}
+function setAuthState(ok){
+ authenticated=!!ok;
+ $("authPanel").style.display=authenticated?"none":"block";
+ $("telegramLogin").style.display=authenticated?"none":"block";
+ $("authStatus").textContent=authenticated?"Вы вошли через Telegram.":"Вы не вошли.";
+ updateUI();
+}
+function clearSession(){
+ sessionToken="";
+ try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+ profile=null;serverRemaining=0;serverPro=false;serverProUntil=0;
+ setAuthState(false);
+}
+async function loadProfile(){
+ if(!sessionToken){setAuthState(false);return false}
+ try{
+  const {response,data}=await apiRequest("/api/me");
+  if(response.status===401||response.status===403){clearSession();return false}
+  if(!response.ok||data.ok===false)throw new Error(data.error||"Не удалось загрузить профиль");
+  setAuthState(true);
+  applyProfile(data.profile||data.user||data);
+  return true;
+ }catch(error){
+  console.warn("Ошибка загрузки профиля:",error);
+  $("authStatus").textContent="Не удалось обновить профиль. Проверьте соединение и обновите страницу.";
+  return false;
+ }
+}
+window.onTelegramAuth=async function(user){
+ try{
+  $("authStatus").textContent="Выполняется вход…";
+  const {response,data}=await apiRequest("/api/auth/telegram","POST",user);
+  if(!response.ok||data.ok===false)throw new Error(data.error||"Не удалось войти через Telegram");
+  const token=data.sessionToken||data.session_token||data.token;
+  if(!token)throw new Error("Сервер не вернул токен сессии");
+  sessionToken=token;
+  localStorage.setItem(SESSION_KEY,sessionToken);
+  setAuthState(true);
+  const loaded=await loadProfile();
+  if(!loaded)throw new Error("Не удалось загрузить профиль");
+ }catch(error){
+  console.error("Ошибка авторизации Telegram:",error);
+  $("authStatus").textContent=error.message||"Не удалось войти через Telegram. Попробуйте ещё раз.";
+  setAuthState(false);
+ }
+};
+const isPro=()=>authenticated&&serverPro;
+const remaining=()=>authenticated?serverRemaining:0;
 const gradients=[["#596cff","#a64bff"],["#ff784f","#ffbd59"],["#102c45","#168c91"],["#202020","#606060"]];
-let selectedGradient=0,uploadedImage=null,cardFormat="square",previewReady=false,pageHasFocus=document.visibilityState!=="hidden",wasPro=isPro(),selectedBlockId="title",draggingBlock=null,dragOffsetX=0,dragOffsetY=0,activePointerId=null,snapLines={x:[],y:[]},pointerMoved=false,nextBlockNumber=1;
+let selectedGradient=0,uploadedImage=null,cardFormat="square",previewReady=false,pageHasFocus=document.visibilityState!=="hidden",wasPro=false,selectedBlockId="title",draggingBlock=null,dragOffsetX=0,dragOffsetY=0,activePointerId=null,snapLines={x:[],y:[]},pointerMoved=false,nextBlockNumber=1;
 const blocks=[
 {id:"title",name:"Заголовок",text:"НОВИНКА",oldPrice:"",x:80,y:290,fontSize:82,color:"#ffffff",visible:true,bold:true,starter:true},
 {id:"subtitle",name:"Подзаголовок",text:"Стильный аксессуар для вашего дома",oldPrice:"",x:80,y:410,fontSize:38,color:"#ffffff",visible:true,bold:false,starter:true},
@@ -279,15 +345,131 @@ for(let c of candidatesY)for(let t of targetsY){let d=t.v-c.p;if(Math.abs(d)<=th
 if(bestX){b.x+=bestX.d;snapLines.x=[bestX.line]}if(bestY){b.y+=bestY.d;snapLines.y=[bestY.line]}}
 function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 function hitTest(p){for(let i=blocks.length-1;i>=0;i--){let b=blocks[i];if(!b.visible)continue;let q=bounds(b);if(p.x>=q.x-12&&p.x<=q.x+q.w+12&&p.y>=q.y-12&&p.y<=q.y+q.h+12)return b}return null}
-canvas.addEventListener("pointerdown",e=>{if(!pageHasFocus||(!isPro()&&remaining()===0))return;let p=point(e),b=hitTest(p);if(!b){selectedBlockId=null;renderEditor();render();return}selectBlock(b.id);draggingBlock=b;dragOffsetX=p.x-b.x;dragOffsetY=p.y-b.y;activePointerId=e.pointerId;pointerMoved=false;canvas.setPointerCapture(e.pointerId);e.preventDefault()});
+canvas.addEventListener("pointerdown",e=>{if(!pageHasFocus||!authenticated||(!isPro()&&remaining()===0&&!previewReady))return;let p=point(e),b=hitTest(p);if(!b){selectedBlockId=null;renderEditor();render();return}selectBlock(b.id);draggingBlock=b;dragOffsetX=p.x-b.x;dragOffsetY=p.y-b.y;activePointerId=e.pointerId;pointerMoved=false;canvas.setPointerCapture(e.pointerId);e.preventDefault()});
 canvas.addEventListener("pointermove",e=>{if(!draggingBlock||e.pointerId!==activePointerId)return;let p=point(e),nx=p.x-dragOffsetX,ny=p.y-dragOffsetY;if(Math.abs(nx-draggingBlock.x)>1||Math.abs(ny-draggingBlock.y)>1)pointerMoved=true;draggingBlock.x=nx;draggingBlock.y=ny;clampBlock(draggingBlock);if(!e.altKey)snapPosition(draggingBlock);else snapLines={x:[],y:[]};clampBlock(draggingBlock);previewReady=false;render();updateUI();e.preventDefault()});
 function endDrag(e){if(!draggingBlock)return;if(e&&activePointerId!==null&&e.pointerId!==activePointerId)return;let moved=pointerMoved;draggingBlock=null;activePointerId=null;snapLines={x:[],y:[]};canvas.classList.remove("dragging");if(moved)markDirty();else render();updateUI()}
 canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);canvas.addEventListener("lostpointercapture",endDrag);
-function updateSubscription(){let el=$("subscriptionStatus");if(isPro()){let days=Math.ceil((storageData.proUntil-Date.now())/86400000);el.textContent=`Pro активен до ${new Date(storageData.proUntil).toLocaleDateString("ru-RU")} (осталось ${days} дней)`;el.className="subscription-status active"}else if(storageData.proUntil>0){el.textContent="Подписка истекла. Активируйте новый код Pro.";el.className="subscription-status expired"}else{el.textContent="Pro не активирован.";el.className="subscription-status"}}
-function updateUI(){let pro=isPro();if(wasPro&&!pro){previewReady=false;render()}wasPro=pro;let lock=!pro&&remaining()===0&&!previewReady;canvasWrap.classList.toggle("locked",lock);canvasWrap.classList.toggle("focus-blur",!pageHasFocus);$("downloadBtn").disabled=!pro&&!previewReady;$("createBtn").disabled=!pro&&remaining()===0;$("createBtn").textContent=pro?"Создать карточку":remaining()>0?`Создать карточку (осталось ${remaining()} из 3)`:"Бесплатный лимит исчерпан";$("remainingText").textContent=pro?"Pro: безлимитное создание карточек":`Бесплатно осталось: ${remaining()} из 3`;$("mainStatus").textContent=pro?"Pro активен":"Бесплатный режим";$("mainStatus").classList.toggle("pro",pro);updateSubscription()}
-function createCard(){if(!pageHasFocus)return;if(!isPro()){if(remaining()<=0){trackGoal("limit_reached");return}storageData.usedCount=Math.min(3,storageData.usedCount+1);saveStorage()}previewReady=true;snapLines={x:[],y:[]};render();updateUI();trackGoal("create_card");if(!isPro()&&remaining()===0)trackGoal("limit_reached")}
-function download(){if(!pageHasFocus)return;if(!isPro()&&!previewReady){alert("Сначала нажмите «Создать карточку».");return}render();let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);try{let url=canvas.toDataURL("image/png");if(ios){$("iosModal").classList.add("show");let win=window.open();if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}trackGoal("download_png");return}let a=document.createElement("a");a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";a.href=url;document.body.appendChild(a);a.click();a.remove();trackGoal("download_png")}catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}}
-function activate(){let code=$("proCodeInput").value.trim().toUpperCase();if(!code)return message("Неверный код.","error");let hash=sha256(code);if(!VALID_HASHES.includes(hash))return message("Неверный код.","error");if(storageData.usedHashes.includes(hash))return message("Код уже использован.","error");storageData.usedHashes.push(hash);storageData.proUntil=Date.now()+PRO_DURATION;saveStorage();trackGoal("pro_activated");wasPro=true;previewReady=true;$("proCodeInput").value="";message("Pro успешно активирован на 30 дней!","success");render();updateUI()}
+function updateSubscription(){
+ let el=$("subscriptionStatus");
+ if(isPro()){
+  let dateText=serverProUntil?new Date(serverProUntil).toLocaleDateString("ru-RU"):"дата не указана";
+  let days=serverProUntil?Math.max(0,Math.ceil((serverProUntil-Date.now())/86400000)):null;
+  el.textContent=`Pro активен до ${dateText}${days!==null?` (осталось ${days} дн.)`:""}`;
+  el.className="subscription-status active";
+ }else if(serverProUntil>0){
+  el.textContent="Подписка истекла. Активируйте новый код Pro.";
+  el.className="subscription-status expired";
+ }else{
+  el.textContent=authenticated?"Pro не активирован.":"Войдите через Telegram, чтобы активировать код Pro.";
+  el.className="subscription-status";
+ }
+}
+function updateUI(){
+ let pro=isPro();
+ if(wasPro&&!pro){previewReady=false;render()}
+ wasPro=pro;
+ let exhausted=authenticated&&!pro&&remaining()===0&&!previewReady;
+ let lock=!authenticated||exhausted;
+ canvasWrap.classList.toggle("locked",lock);
+ canvasWrap.classList.toggle("focus-blur",!pageHasFocus);
+ $("lockTitle").textContent=!authenticated?"Требуется вход":"Лимит исчерпан";
+ $("lockDescription").textContent=!authenticated
+  ?"Войдите через Telegram, чтобы создавать карточки и скачивать PNG."
+  :"Лимит исчерпан. Купите Pro или введите код.";
+ $("downloadBtn").disabled=!authenticated||!previewReady;
+ $("createBtn").disabled=!authenticated||(!pro&&remaining()===0);
+ $("createBtn").textContent=!authenticated?"Войдите через Telegram":pro?"Создать карточку":remaining()>0?`Создать карточку (осталось ${remaining()} из 3)`:"Лимит исчерпан";
+ $("remainingText").textContent=!authenticated?"Войдите через Telegram, чтобы начать."
+  :pro?"Pro: безлимитное создание карточек":`Бесплатно осталось: ${remaining()} из 3`;
+ $("mainStatus").textContent=!authenticated?"Не выполнен вход":pro?"Pro активен":`Осталось ${remaining()} из 3`;
+ $("mainStatus").classList.toggle("pro",pro);
+ updateSubscription();
+}
+async function createCard(){
+ if(!pageHasFocus)return;
+ if(!authenticated||!sessionToken){message("Сначала войдите через Telegram.","error");setAuthState(false);return}
+ if(!isPro()&&remaining()<=0){trackGoal("limit_reached");limitGoalSent=true;updateUI();return}
+ $("createBtn").disabled=true;
+ $("createBtn").textContent="Создаём…";
+ try{
+  const {response,data}=await apiRequest("/api/consume-free","POST",{});
+  if(response.status===403||data.error==="limit"||data.code==="LIMIT_EXCEEDED"||data.code==="limit"){
+   serverRemaining=0;previewReady=false;trackGoal("limit_reached");limitGoalSent=true;
+   message("Лимит исчерпан. Купите Pro или введите код.","error");
+   updateUI();return;
+  }
+  if(!response.ok||data.ok!==true){
+   throw new Error(data.message||data.error||"Не удалось создать карточку. Попробуйте ещё раз.");
+  }
+  const returnedProfile=data.profile||data.user||data;
+  const hasQuota=firstDefined(returnedProfile,["remaining","freeRemaining","attemptsRemaining","free_remaining","remainingAttempts","usedCount","used_count"])!==undefined;
+  const hasPro=firstDefined(returnedProfile,["isPro","proActive","pro_active","proUntil","pro_until","proExpiresAt","pro_expires_at"])!==undefined;
+  if(hasQuota||hasPro)applyProfile(returnedProfile);
+  else await loadProfile();
+  previewReady=true;snapLines={x:[],y:[]};render();updateUI();
+  trackGoal("create_card");
+ }catch(error){
+  console.error("Ошибка создания карточки:",error);
+  message(error.message||"Ошибка связи с сервером.","error");
+  updateUI();
+ }finally{
+  $("createBtn").disabled=!authenticated||(!isPro()&&remaining()===0);
+ }
+}
+function download(){
+ if(!pageHasFocus)return;
+ if(!authenticated){alert("Сначала войдите через Telegram.");return}
+ if(!previewReady){alert("Сначала нажмите «Создать карточку».");return}
+ render();
+ let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ try{
+  let url=canvas.toDataURL("image/png");
+  if(ios){
+   $("iosModal").classList.add("show");
+   let win=window.open();
+   if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}
+   trackGoal("download_png");return;
+  }
+  let a=document.createElement("a");
+  a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";
+  a.href=url;document.body.appendChild(a);a.click();a.remove();trackGoal("download_png");
+ }catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}
+}
+async function activate(){
+ if(!authenticated||!sessionToken){message("Сначала войдите через Telegram.","error");return}
+ let code=$("proCodeInput").value.trim().toUpperCase();
+ if(!code)return message("Неверный код.","error");
+ $("activateBtn").disabled=true;
+ try{
+  const {response,data}=await apiRequest("/api/redeem-code","POST",{code});
+  if(!response.ok||data.ok!==true){
+   const err=String(data.error||data.code||"").toLowerCase();
+   if(response.status===409||err.includes("used")||err.includes("already")||err.includes("использ")){
+    message("Код уже использован.","error");
+   }else if(response.status===401||response.status===403&&err.includes("auth")){
+    message("Войдите через Telegram заново.","error");
+   }else{
+    message("Неверный код.","error");
+   }
+   return;
+  }
+  const returnedProfile=data.profile||data.user||data;
+  applyProfile(returnedProfile);
+  if(!serverPro){
+   const expiry=parseDate(firstDefined(data,["proUntil","pro_until","proExpiresAt","pro_expires_at"]) ??
+                         firstDefined(returnedProfile,["proUntil","pro_until","proExpiresAt","pro_expires_at"]));
+   if(expiry){serverProUntil=expiry;serverPro=true;updateUI()}
+   else await loadProfile();
+  }
+  $("proCodeInput").value="";
+  previewReady=true;trackGoal("pro_activated");
+  message("Pro успешно активирован!","success");
+  render();updateUI();
+ }catch(error){
+  console.error("Ошибка активации Pro:",error);
+  message("Не удалось проверить код. Попробуйте ещё раз.","error");
+ }finally{$("activateBtn").disabled=false}
+}
 function message(t,c){$("codeMessage").textContent=t;$("codeMessage").className="message "+c}
 $("addTextBtn").addEventListener("click",addText);$("resetPositionsBtn").addEventListener("click",resetLayout);$("resetLayoutBtn").addEventListener("click",resetLayout);$("squareBtn").addEventListener("click",()=>setFormat("square"));$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));$("createBtn").addEventListener("click",createCard);$("downloadBtn").addEventListener("click",download);$("activateBtn").addEventListener("click",activate);
 document.querySelector(".buy-link").addEventListener("click",()=>trackGoal("click_buy"));$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
@@ -301,8 +483,8 @@ $("proCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")activate()})
 document.addEventListener("contextmenu",e=>e.preventDefault());
 function setFocus(f){pageHasFocus=f;canvasWrap.classList.toggle("focus-blur",!f);updateUI()}
 document.addEventListener("visibilitychange",()=>setFocus(document.visibilityState!=="hidden"));window.addEventListener("blur",()=>setFocus(false));window.addEventListener("focus",()=>{if(document.visibilityState!=="hidden")setFocus(true)});
-setInterval(updateUI,60000);
-renderEditor();render();updateUI();
+setInterval(()=>{if(sessionToken)loadProfile();else updateUI()},60000);
+renderEditor();render();setAuthState(!!sessionToken);updateUI();if(sessionToken)loadProfile();
 </script>
 </body>
 </html>
