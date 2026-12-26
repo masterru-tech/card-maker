@@ -1,490 +1,1826 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f6fb">
-<title>Конструктор карточек</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#f4f6fb;color:#172033}
-body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-input,textarea{user-select:text;-webkit-user-select:text}
-button,input,textarea{font:inherit}button{cursor:pointer}
-.app{width:min(1500px,100%);margin:auto;padding:22px 18px 48px}
-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-h1{font-size:26px;margin:0 0 5px}header p{margin:0;color:#7b8498;font-size:13px}
-.status{padding:10px 14px;border-radius:12px;background:#e9edf5;font-size:13px;font-weight:700}
-.status.pro{background:#dff8eb;color:#116b46}
-.layout{display:grid;grid-template-columns:minmax(330px,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
-.panel,.pro-panel{background:white;border:1px solid #e8ebf2;border-radius:17px;padding:18px;box-shadow:0 8px 28px #1927460b}
-.panel h2,.pro-panel h2{margin:0 0 15px;font-size:19px}
-.section-title{font-size:14px;font-weight:800;margin:20px 0 11px;color:#36415a}
-.format-switch,.two-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.format-switch button,.soft-button{padding:11px;border:1px solid #dfe4ed;border-radius:10px;background:#f8f9fc;color:#657087;font-weight:700}
-.format-switch button.active{background:#edf0ff;color:#4658e8;border-color:#aab4ff}
-.field{margin-bottom:12px}.field label,.block-field label{display:block;margin-bottom:6px;color:#657087;font-size:12px;font-weight:700}
-.field input,.field textarea,.block-field input,.block-field textarea{width:100%;padding:10px 11px;border:1px solid #dfe4ed;border-radius:9px;background:#fbfcfe;color:#172033;outline:none}
-.field input[type=color],.block-field input[type=color]{height:40px;padding:4px}.field input[type=range],.block-field input[type=range]{padding:0;accent-color:#596cff}
-.gradient-list{display:flex;gap:9px;flex-wrap:wrap}.gradient-option{width:38px;height:38px;border:3px solid white;border-radius:10px;box-shadow:0 0 0 1px #dce1eb}.gradient-option.active{box-shadow:0 0 0 2px #596cff}
-.block-list{display:flex;flex-direction:column;gap:10px}
-.block-card{border:1px solid #e5e9f1;border-radius:12px;padding:12px;background:#fbfcff}
-.block-card.selected{border:2px solid #596cff;background:#f1f3ff;box-shadow:0 0 0 3px #596cff18}
-.block-card-header,.block-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.block-card-header{margin-bottom:10px}.block-card-header strong{font-size:14px}
-.visibility-label,.bold-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#657087}
-input[type=checkbox]{accent-color:#596cff}
-.block-field{margin-bottom:9px}.block-field textarea{min-height:55px;resize:vertical}
-.block-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.block-bottom{margin-top:5px}.delete-btn{border:0;background:#fff0f0;color:#c33b3b;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
-.btn{min-height:46px;padding:12px 14px;border:0;border-radius:10px;font-size:13px;font-weight:800;transition:transform .12s,opacity .12s}
-.btn:active{transform:scale(.98)}.btn-primary{background:#596cff;color:white}.btn-dark{background:#172033;color:white}.btn-green{background:#13a66b;color:white}.btn-light{background:#eef1f7;color:#46516a}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.full{width:100%}
-.editor-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.align-panel{margin-top:16px;padding:13px;border:1px solid #e5e9f1;border-radius:13px;background:#fbfcff}
-.align-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:14px;margin-bottom:10px}
-.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.align-grid .btn{min-height:48px;padding:8px 5px;font-size:12px;background:#eef1f8;color:#35415b}
-.align-grid .btn:hover{background:#e2e7f3}
-.align-wide{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-.align-wide .btn{min-height:48px;font-size:12px}
-.align-hint{font-size:12px;color:#8a93a5;line-height:1.4;margin:9px 0 0}
-.guide-options{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.guide-options label{display:flex;align-items:center;gap:6px;font-size:12px;color:#667187}
-.preview-panel{position:sticky;top:12px}
-.preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.preview-head h2{margin:0}.preview-size{font-size:12px;color:#929bad;font-weight:700}
-.canvas-wrap{position:relative;width:100%;max-width:680px;margin:auto;overflow:hidden;border-radius:13px;background:#e9edf4;box-shadow:0 5px 22px #141e371f}
-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-canvas.dragging{cursor:grabbing}
-.canvas-wrap.locked canvas{filter:blur(14px)}
-.canvas-wrap.focus-blur canvas{filter:blur(16px)}
-.canvas-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:#f1f4facc;backdrop-filter:blur(3px);z-index:5}
-.canvas-wrap.locked .lock-overlay,.canvas-wrap.focus-blur .focus-overlay{display:flex}
-.overlay-content{max-width:310px}.overlay-icon{font-size:38px;margin-bottom:10px}
-.overlay-content strong{display:block;font-size:19px;margin-bottom:8px}.overlay-content span{font-size:13px;color:#68748b;line-height:1.5}
-.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
-.remaining{text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:#778197}
-.pro-panel{margin-top:18px}.pro-description{margin:-6px 0 14px;color:#788196;font-size:13px;line-height:1.5}
-.buy-link{display:block;padding:14px;border-radius:10px;background:#172033;color:white;text-decoration:none;text-align:center;font-size:14px;font-weight:800;margin-bottom:15px}
-.code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.code-row input{min-width:0;padding:12px;border:1px solid #dfe4ed;border-radius:10px;text-transform:uppercase}
-.message{min-height:18px;margin-top:9px;font-size:13px}.error{color:#d34242}.success{color:#138052}
-.subscription-status{margin-top:8px;font-size:13px;color:#68748b}.subscription-status.active{color:#138052;font-weight:700}.subscription-status.expired{color:#d34242;font-weight:700}
-.small-note{margin-top:10px;color:#9aa2b1;font-size:11px;line-height:1.5}
-.modal-backdrop{position:fixed;inset:0;background:#0c1323a6;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
-.modal-backdrop.show{display:flex}.modal{width:min(420px,100%);background:white;border-radius:17px;padding:22px;text-align:center}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.preview-panel{position:static;grid-row:1}.canvas-wrap{max-width:620px}}
-@media(max-width:520px){.app{padding:14px 10px 32px}h1{font-size:23px}.panel,.pro-panel{padding:14px}.preview-actions{grid-template-columns:1fr}.preview-actions .btn{min-height:50px}.code-row{grid-template-columns:1fr}.editor-buttons{grid-template-columns:1fr 1fr}.align-grid{grid-template-columns:repeat(2,1fr)}}
-</style>
-
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>Конструктор карточек — карточка товара за минуту</title>
+  <meta name="description" content="Онлайн-конструктор карточек товаров и услуг: квадрат 1080 и сторис, шаблоны, экспорт PNG. Вход через Telegram, без VPN." />
+  <link rel="canonical" href="https://masterru-tech.github.io/card-maker/" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:url" content="https://masterru-tech.github.io/card-maker/" />
+  <meta property="og:title" content="Конструктор карточек — карточка товара за минуту" />
+  <meta property="og:description" content="Создайте карточку товара или сторис: шаблоны, текст, фон и PNG-экспорт. Вход через Telegram." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Конструктор карточек" />
+  <meta name="twitter:description" content="Карточки товаров и сторис 1080×1920. Шаблоны, PNG, вход через Telegram." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Crect x='12' y='14' width='40' height='36' rx='6' fill='white'/%3E%3Crect x='18' y='22' width='20' height='4' rx='2' fill='%234f46e5'/%3E%3Crect x='18' y='30' width='28' height='3' rx='1.5' fill='%23c7d2fe'/%3E%3Crect x='18' y='37' width='16' height='3' rx='1.5' fill='%23c7d2fe'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Oswald:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Unbounded:wght@400;700&subset=cyrillic&display=swap" rel="stylesheet" />
+  <script type="text/javascript">
     (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
     m[i].l=1*new Date();
     for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
     (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(115198554, "init", {
-        clickmap:true,
-        trackLinks:true,
-        accurateTrackBounce:true,
-        webvisor:true
-    });
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/115198554" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
-
+    ym(115198554, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115198554" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <style>
+    :root {
+      --bg: #eef1f6;
+      --surface: #ffffff;
+      --ink: #101828;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --ok: #059669;
+      --danger: #e11d48;
+      --warn: #d97706;
+      --shadow: 0 10px 30px rgba(16, 24, 40, .08);
+      --radius: 16px;
+      --header: 60px;
+      --tabs: 64px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
+    img { max-width: 100%; }
+    .app { min-height: 100dvh; display: flex; flex-direction: column; }
+    header.appbar {
+      height: var(--header);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: grid; place-items: center; color: #fff; font-weight: 800; flex: none;
+    }
+    .brand h1 { font-size: 15px; margin: 0; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex: none; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    }
+    .chip.pro { background: #ecfdf3; color: var(--ok); }
+    .chip.guest { background: #f2f4f7; color: var(--muted); }
+    .btn {
+      appearance: none; border: 0; background: var(--accent); color: #fff;
+      border-radius: 12px; min-height: 48px; padding: 0 16px;
+      font-weight: 650; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: .15s background, .15s transform, .15s opacity;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .btn.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn.secondary:hover { background: #f8fafc; }
+    .btn.ghost { background: transparent; color: var(--ink); min-height: 40px; }
+    .btn.warn { background: #f97316; }
+    .btn.warn:hover { background: #ea580c; }
+    .btn.ok { background: var(--ok); }
+    .btn.block { width: 100%; }
+    .btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-rows: auto 1fr var(--tabs);
+    }
+    .preview {
+      padding: 12px 12px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: linear-gradient(180deg, #e9edf5, #eef1f6);
+    }
+    .toolbar {
+      width: 100%; max-width: 560px;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    }
+    .seg {
+      display: flex; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .seg button {
+      border: 0; background: transparent; min-height: 48px; padding: 0 12px;
+      font-weight: 600; font-size: 13px; color: var(--muted);
+    }
+    .seg button.active { background: var(--accent-soft); color: var(--accent); }
+    .icon-btn {
+      width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); display: grid; place-items: center; font-size: 16px;
+    }
+    .icon-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .icon-btn:disabled { opacity: .4; }
+    .stage-wrap { width: 100%; display: flex; justify-content: center; }
+    .stage {
+      position: relative;
+      display: inline-block;
+      max-width: min(100%, 420px);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #111;
+    }
+    .stage canvas { display: block; width: 100%; height: auto; }
+    @media (max-width: 959px) {
+      .stage, #cMain { max-height: 42vh; }
+      #cMain { width: auto; max-width: 100%; }
+    }
+    #cMain { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #cOver {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    .stage.is-draft #cMain, .stage.is-away #cMain { filter: blur(8px); }
+    .stage.is-away #cMain { filter: blur(16px); }
+    .draft-banner {
+      display: none;
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, .82); color: #fff;
+      padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 650;
+      text-align: center; width: max(220px, 70%); pointer-events: none; line-height: 1.35;
+    }
+    .stage.is-draft .draft-banner { display: block; }
+    .preview-actions {
+      width: 100%; max-width: 560px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .preview-actions .wide { grid-column: 1 / -1; }
+    .sidebar {
+      background: #fff;
+      border-top: 1px solid var(--line);
+      overflow: auto;
+      padding: 14px 14px 24px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .tabs {
+      height: var(--tabs);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #fff; border-top: 1px solid var(--line);
+      position: sticky; bottom: 0; z-index: 15;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tabs button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; min-height: 48px;
+    }
+    .tabs button.active { color: var(--accent); }
+    .tabs .ico { font-size: 18px; }
+    h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .templates {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .tpl {
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; text-align: left; padding: 0;
+      min-height: 48px; position: relative;
+    }
+    .tpl .mini {
+      height: 86px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px;
+    }
+    .tpl .mini span { display: block; height: 6px; border-radius: 4px; background: rgba(255,255,255,.85); }
+    .tpl .mini span:nth-child(2) { width: 70%; opacity: .7; }
+    .tpl .mini span:nth-child(3) { width: 40%; opacity: .9; }
+    .tpl .meta { padding: 8px 10px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .tpl .meta b { font-size: 13px; }
+    .lock { font-size: 12px; color: var(--warn); font-weight: 700; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .swatch {
+      width: 40px; height: 40px; border-radius: 10px; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #d0d5dd; min-width: 40px;
+    }
+    .swatch.active { box-shadow: 0 0 0 2px var(--accent); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .field input[type="text"], .field input[type="password"], .field textarea, .field select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px;
+      font-size: 15px; background: #fff; color: var(--ink);
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .block-card {
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc;
+    }
+    .block-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .block-head b { font-size: 13px; }
+    .inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .check { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; min-height: 40px; }
+    input[type="range"] { width: 100%; }
+    input[type="color"] { width: 48px; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0; background: #fff; }
+    .align-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .align-grid button { min-height: 48px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .modal-back {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55);
+      z-index: 50; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-back.open { display: flex; }
+    .modal {
+      background: #fff; width: min(520px, 100%); border-radius: 20px;
+      padding: 20px; box-shadow: var(--shadow); max-height: 90dvh; overflow: auto;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 20px; }
+    .benefits { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--ink); }
+    .benefits li { margin: 6px 0; }
+    .ios-shot { width: 100%; border-radius: 12px; display: block; margin: 12px 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 60; max-width: 90%;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 960px) {
+      .workspace {
+        grid-template-columns: 400px 1fr;
+        grid-template-rows: 1fr;
+        min-height: calc(100dvh - var(--header));
+      }
+      .sidebar {
+        border-top: 0; border-right: 1px solid var(--line);
+        order: 0; max-height: calc(100dvh - var(--header));
+      }
+      .preview { order: 1; padding: 24px; justify-content: center; }
+      .tabs { display: none; }
+      .panel { display: block !important; margin-bottom: 28px; }
+      .stage { max-width: min(100%, 520px); max-height: min(72vh, 720px); }
+      #cMain { max-height: min(72vh, 720px); width: auto; max-width: 100%; }
+      .modal-back { align-items: center; }
+      .preview-actions { max-width: 520px; }
+    }
+  </style>
 </head>
 <body>
-<main class="app">
-<header>
- <div><h1>Конструктор карточек</h1><p>Создавай изображения для своих товаров</p></div>
- <div class="status" id="mainStatus">Войдите через Telegram</div>
-</header>
-<section class="panel" id="authPanel" style="margin-bottom:18px">
- <h2>Вход через Telegram</h2>
- <p class="pro-description">Войдите через Telegram, чтобы создавать карточки, использовать бесплатный лимит и синхронизировать Pro.</p>
- <div id="telegramLogin">
-  <script async src="https://telegram.org/js/telegram-widget.js?22"
-   data-telegram-login="cardmaker_auth_bot"
-   data-size="large"
-   data-onauth="onTelegramAuth(user)"
-   data-request-access="write"></script>
- </div>
- <div class="subscription-status" id="authStatus" aria-live="polite">Вы не вошли.</div>
-</section>
-<div class="layout">
-<section class="panel">
- <h2>Редактор карточки</h2>
- <div class="format-switch">
-  <button type="button" class="active" id="squareBtn">1:1 Квадрат</button>
-  <button type="button" id="verticalBtn">3:4 Вертикальная</button>
- </div>
- <div class="section-title">Текстовые блоки</div>
- <div class="block-list" id="blockList"></div>
- <div class="editor-buttons">
-  <button type="button" class="btn btn-primary" id="addTextBtn">+ Добавить текст</button>
-  <button type="button" class="btn btn-light" id="resetPositionsBtn">Сбросить раскладку</button>
- </div>
+  <div class="app">
+    <header class="appbar">
+      <div class="brand">
+        <div class="brand-mark">К</div>
+        <div>
+          <h1>Конструктор карточек</h1>
+          <p>Товары, услуги, сторис</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="chip guest" id="userChip">Гость</span>
+        <button class="btn sm" id="btnLogin">Войти</button>
+      </div>
+    </header>
 
- <div class="align-panel">
-  <div class="align-heading"><span>Выравнивание выбранного блока</span></div>
-  <div class="align-grid">
-   <button class="btn" data-align="left">По левому краю</button>
-   <button class="btn" data-align="centerX">По центру X</button>
-   <button class="btn" data-align="right">По правому краю</button>
-   <button class="btn" data-align="top">По верху</button>
-   <button class="btn" data-align="centerY">По середине Y</button>
-   <button class="btn" data-align="bottom">По низу</button>
+    <div class="workspace">
+      <section class="preview">
+        <div class="toolbar">
+          <div class="seg" id="formatSeg">
+            <button type="button" data-format="square" class="active">Квадрат</button>
+            <button type="button" data-format="story">Сторис</button>
+          </div>
+          <button class="icon-btn" id="btnUndo" title="Отменить" aria-label="Отменить">↩</button>
+          <button class="icon-btn" id="btnRedo" title="Повторить" aria-label="Повторить">↪</button>
+          <button class="icon-btn" id="btnGrid" title="Сетка 3×3" aria-label="Сетка">▦</button>
+          <button class="icon-btn active" id="btnSnap" title="Привязка (Alt — выкл.)" aria-label="Привязка">🧲</button>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage is-draft" id="stage">
+            <canvas id="cMain" width="1080" height="1080"></canvas>
+            <canvas id="cOver" width="1080" height="1080"></canvas>
+            <div class="draft-banner" id="draftBanner">Черновик • нажмите «Создать карточку»</div>
+          </div>
+        </div>
+        <div class="preview-actions">
+          <button class="btn wide" id="btnCreate">Создать карточку</button>
+          <button class="btn secondary" id="btnDownload" disabled>Скачать PNG</button>
+          <button class="btn secondary" id="btnDownloadBoth" disabled title="Pro">Квадрат + сторис</button>
+        </div>
+        <p class="hint" id="limitHint">3 бесплатные карточки. Войдите через Telegram, чтобы сохранить.</p>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel active" data-panel="templates">
+          <h2 class="sec">Шаблоны</h2>
+          <div class="templates" id="tplGrid"></div>
+        </section>
+
+        <section class="panel" data-panel="text">
+          <h2 class="sec">Текст и выравнивание</h2>
+          <div class="align-grid">
+            <button class="btn secondary sm" data-align="left">Слева</button>
+            <button class="btn secondary sm" data-align="centerX">Центр X</button>
+            <button class="btn secondary sm" data-align="right">Справа</button>
+            <button class="btn secondary sm" data-align="center">В центр</button>
+            <button class="btn secondary sm" data-align="top">Верх</button>
+            <button class="btn secondary sm" data-align="centerY">Центр Y</button>
+            <button class="btn secondary sm" data-align="bottom">Низ</button>
+            <button class="btn secondary sm" data-align="reset">Сброс</button>
+          </div>
+          <div class="row">
+            <button class="btn secondary sm" id="alignAllCenter">Все по центру</button>
+            <button class="btn secondary sm" id="alignAllLeft">Все по краю</button>
+          </div>
+          <div id="textBlocks"></div>
+          <button class="btn secondary block" id="btnAddText">+ Добавить текст</button>
+        </section>
+
+        <section class="panel" data-panel="design">
+          <h2 class="sec">Фон — цвет</h2>
+          <div class="swatches" id="colorSwatches"></div>
+          <h2 class="sec">Градиенты</h2>
+          <div class="swatches" id="gradSwatches"></div>
+          <div class="row">
+            <label class="btn secondary sm">Своё фото
+              <input type="file" id="bgFile" accept="image/*" hidden />
+            </label>
+            <button class="btn secondary sm" id="btnClearBg">Убрать фото</button>
+          </div>
+          <h2 class="sec">Шрифт активного блока</h2>
+          <div class="field">
+            <select id="fontSelect"></select>
+          </div>
+          <h2 class="sec">Элементы</h2>
+          <label class="check"><input type="checkbox" id="decSale" /> Плашка SALE</label>
+          <label class="check"><input type="checkbox" id="decNew" /> Плашка NEW</label>
+          <label class="check"><input type="checkbox" id="decLine" /> Линия под заголовком</label>
+          <label class="check"><input type="checkbox" id="decFrame" /> Рамка цены 🔒</label>
+          <h2 class="sec">Логотип / фото товара</h2>
+          <div class="row">
+            <label class="btn secondary sm">Загрузить
+              <input type="file" id="logoFile" accept="image/*" hidden />
+            </label>
+            <button class="btn secondary sm" id="btnDelLogo">Удалить</button>
+          </div>
+          <div class="field">
+            <label>Размер логотипа</label>
+            <input type="range" id="logoSize" min="80" max="700" value="240" />
+          </div>
+        </section>
+
+        <section class="panel" data-panel="export">
+          <h2 class="sec">Экспорт и Pro</h2>
+          <p class="hint" id="exportStatus">Карточка в режиме черновика. Нажмите «Создать карточку», чтобы получить чистый PNG.</p>
+          <p class="hint" id="freeLeft"></p>
+          <a class="btn warn block" id="btnBuy" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">Купить Pro</a>
+          <div class="field" style="margin-top:14px">
+            <label for="proCode">Код Pro</label>
+            <input type="text" id="proCode" placeholder="****-****-****" maxlength="19" autocomplete="off" />
+          </div>
+          <button class="btn secondary block" id="btnRedeem">Активировать код</button>
+          <p class="hint" id="codeMsg"></p>
+        </section>
+      </aside>
+
+      <nav class="tabs" id="tabs">
+        <button type="button" class="active" data-tab="templates"><span class="ico">▣</span>Шаблоны</button>
+        <button type="button" data-tab="text"><span class="ico">Aa</span>Текст</button>
+        <button type="button" data-tab="design"><span class="ico">◇</span>Дизайн</button>
+        <button type="button" data-tab="export"><span class="ico">↓</span>Экспорт</button>
+      </nav>
+    </div>
   </div>
-  <div class="align-wide">
-   <button class="btn btn-primary" id="centerCanvasBtn">Центрировать по холсту</button>
-   <button class="btn btn-light" id="resetLayoutBtn">Сбросить раскладку</button>
+
+  <div class="modal-back" id="loginModal">
+    <div class="modal">
+      <h3>Войдите через Telegram</h3>
+      <p class="hint">Без VPN и без виджета Telegram. Откроется бот @cardmaker_auth_bot — нажмите Start и вернитесь сюда.</p>
+      <button class="btn block" id="btnTgStart">Войти через Telegram</button>
+      <p class="hint" id="loginWait" style="margin-top:12px"></p>
+      <p class="hint" id="loginLinkWrap" hidden>Если окно не открылось: <a id="loginLink" href="#" target="_blank" rel="noopener">открыть бота</a></p>
+      <button class="btn ghost block" id="btnLoginClose">Закрыть</button>
+    </div>
   </div>
-  <div class="align-hint" id="alignHint">Выберите блок на карточке или в списке.</div>
-  <div class="section-title" style="margin:15px 0 9px">Выравнивание всех блоков</div>
-  <div class="align-wide">
-   <button class="btn btn-light" id="allCenterBtn">Все по центру (X)</button>
-   <button class="btn btn-light" id="allLeftBtn">Все по левому краю</button>
-   <button class="btn btn-light" id="allRightBtn">Все по правому краю</button>
-   <button class="btn btn-light" id="distributeBtn">Распределить по вертикали</button>
+
+  <div class="modal-back" id="paywallModal">
+    <div class="modal">
+      <h3>Бесплатные карточки закончились</h3>
+      <p class="hint">Pro на 30 дней снимает лимит и открывает премиум-шаблоны.</p>
+      <ul class="benefits">
+        <li>Безлимитное создание карточек</li>
+        <li>Скачивание квадрата и сторис одним действием</li>
+        <li>Pro-шаблоны, шрифты и рамка цены</li>
+        <li>Приоритетная поддержка в боте</li>
+      </ul>
+      <a class="btn warn block" id="btnBuy2" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">Купить Pro</a>
+      <div class="field" style="margin-top:14px">
+        <label for="proCode2">Уже есть код?</label>
+        <input type="text" id="proCode2" placeholder="****-****-****" maxlength="19" autocomplete="off" />
+      </div>
+      <button class="btn secondary block" id="btnRedeem2">Активировать код</button>
+      <p class="hint" id="codeMsg2"></p>
+      <button class="btn ghost block" id="btnPayClose">Закрыть</button>
+    </div>
   </div>
-  <div class="guide-options">
-   <label><input type="checkbox" id="showGuides" checked> Показать направляющие</label>
-   <label><input type="checkbox" id="showGrid"> Показать сетку (3×3)</label>
-   <label><input type="checkbox" id="snapGrid"> Привязывать к сетке</label>
-   <label><input type="checkbox" id="disableSnap"> Отключить привязку</label>
+
+  <div class="modal-back" id="proLockModal">
+    <div class="modal">
+      <h3>Это функция Pro</h3>
+      <p class="hint">Шаблон, шрифт или элемент доступны с подпиской на 30 дней.</p>
+      <a class="btn warn block" id="btnBuy3" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">Купить Pro</a>
+      <button class="btn ghost block" id="btnLockClose">Закрыть</button>
+    </div>
   </div>
- </div>
 
- <div class="section-title">Фон карточки</div>
- <div class="field"><label>Готовые градиенты</label>
-  <div class="gradient-list">
-   <button class="gradient-option active" data-gradient="0" style="background:linear-gradient(135deg,#596cff,#a64bff)" aria-label="Фиолетовый"></button>
-   <button class="gradient-option" data-gradient="1" style="background:linear-gradient(135deg,#ff784f,#ffbd59)" aria-label="Оранжевый"></button>
-   <button class="gradient-option" data-gradient="2" style="background:linear-gradient(135deg,#102c45,#168c91)" aria-label="Морской"></button>
-   <button class="gradient-option" data-gradient="3" style="background:linear-gradient(135deg,#202020,#606060)" aria-label="Серый"></button>
+  <div class="modal-back" id="iosModal">
+    <div class="modal">
+      <h3>Сохранить изображение</h3>
+      <p class="hint">Нажмите и удерживайте картинку → «Сохранить в Фото».</p>
+      <div id="iosShots"></div>
+      <button class="btn ghost block" id="btnIosClose">Закрыть</button>
+    </div>
   </div>
- </div>
- <div class="field"><label for="bgColorInput">Однотонный фон</label><input id="bgColorInput" type="color" value="#596cff"></div>
- <div class="field"><label for="imageInput">Загрузить фоновое изображение</label><input id="imageInput" type="file" accept="image/*"></div>
-</section>
 
-<section class="panel preview-panel">
- <div class="preview-head"><h2>Предпросмотр</h2><span class="preview-size" id="previewSize">1080 × 1080</span></div>
- <div class="canvas-wrap" id="canvasWrap">
-  <canvas id="cardCanvas" width="1080" height="1080"></canvas>
-  <div class="canvas-overlay lock-overlay"><div class="overlay-content"><div class="overlay-icon">🔒</div><strong id="lockTitle">Требуется вход</strong><span id="lockDescription">Войдите через Telegram, чтобы создавать карточки.</span></div></div>
-  <div class="canvas-overlay focus-overlay"><div class="overlay-content"><div class="overlay-icon">👀</div><strong>Вернитесь на страницу</strong><span>Предпросмотр временно скрыт.</span></div></div>
- </div>
- <div class="preview-actions">
-  <button class="btn btn-primary" id="createBtn">Создать карточку</button>
-  <button class="btn btn-dark" id="downloadBtn" disabled>Скачать PNG</button>
- </div>
- <div class="remaining" id="remainingText">Войдите через Telegram, чтобы начать.</div>
-</section>
-</div>
+  <div class="toast" id="toast"></div>
 
-<section class="pro-panel">
- <h2>Открыть полный доступ</h2>
- <p class="pro-description">Pro открывает безлимитное создание карточек на 30 дней.</p>
- <a class="buy-link" href="ВАША_ССЫЛКА_НА_ОПЛАТУ" target="_blank" rel="noopener">Купить Pro — 490 ₽/мес</a>
- <div class="field" style="margin-bottom:0"><label for="proCodeInput">Ввести код Pro</label>
-  <div class="code-row"><input id="proCodeInput" type="text" placeholder="****-****-****" maxlength="14" autocomplete="off" spellcheck="false"><button class="btn btn-green" id="activateBtn">Активировать</button></div>
- </div>
- <div class="message" id="codeMessage" aria-live="polite"></div>
- <div class="subscription-status" id="subscriptionStatus"></div>
- <div class="small-note">Код можно активировать один раз. Подписка Pro действует 30 дней с момента активации.</div>
-</section>
-</main>
+  <script>
+  (function () {
+    const API = "https://card-maker-api.leo-obukhow.workers.dev";
+    const TRIBUTE = "ВАША_ССЫЛКА_НА_ОПЛАТУ";
+    const SAFE = 64;
+    const SNAP = 10;
+    const FREE_LIMIT = 3;
+    const LS_DRAFT = "cardmaker-draft-v1";
+    const LS_SESSION = "cardmaker-session";
+    const METRIKA_ID = 115198554;
 
-<div class="modal-backdrop" id="iosModal"><div class="modal"><h3>Сохранение изображения на iPhone</h3><p>Изображение откроется в отдельной вкладке. Нажмите на него и удерживайте палец, затем выберите «Сохранить в Фото».</p><button class="btn btn-primary full" id="closeModalBtn">Понятно</button></div></div>
+    const SOLID = ["#0f172a", "#111827", "#1e3a5f", "#14532d", "#7f1d1d", "#4c1d95", "#ffffff", "#fef3c7"];
+    const GRADS = [
+      ["#667eea", "#764ba2"],
+      ["#f093fb", "#f5576c"],
+      ["#4facfe", "#00f2fe"],
+      ["#43e97b", "#38f9d7"],
+      ["#fa709a", "#fee140"],
+      ["#a18cd1", "#fbc2eb"],
+      ["#0f0c29", "#302b63", "#24243e"],
+      ["#f6d365", "#fda085"]
+    ];
+    const FONTS = [
+      { id: "Montserrat", label: "Montserrat", stack: "Montserrat, system-ui, sans-serif", pro: false },
+      { id: "system", label: "Системный", stack: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', pro: false },
+      { id: "Oswald", label: "Oswald", stack: "Oswald, Impact, sans-serif", pro: false },
+      { id: "Georgia", label: "Georgia", stack: 'Georgia, "Times New Roman", serif', pro: false },
+      { id: "Playfair Display", label: "Playfair", stack: '"Playfair Display", Georgia, serif', pro: true },
+      { id: "Unbounded", label: "Unbounded", stack: "Unbounded, system-ui, sans-serif", pro: true }
+    ];
 
-<script>
-"use strict";
-const API_BASE="https://card-maker-api.leo-obukhow.workers.dev";
-const SESSION_KEY="sessionToken";
-const $=id=>document.getElementById(id);
-const canvas=$("cardCanvas"),ctx=canvas.getContext("2d"),canvasWrap=$("canvasWrap");
-let sessionToken=localStorage.getItem(SESSION_KEY)||"";
-let profile=null,authenticated=false,serverRemaining=0,serverPro=false,serverProUntil=0;
-let limitGoalSent=false;
+    function fontStack(id) {
+      const f = FONTS.find((x) => x.id === id);
+      return f ? f.stack : "Montserrat, system-ui, sans-serif";
+    }
 
-function trackGoal(name){if(typeof window.ym==="function"){window.ym(115198554,"reachGoal",name)}}
-async function apiRequest(path,method="GET",body=null){
- const headers={};
- if(sessionToken)headers.Authorization="Bearer "+sessionToken;
- if(body!==null)headers["Content-Type"]="application/json";
- const response=await fetch(API_BASE+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
- let data={};try{data=await response.json()}catch(e){}
- return {response,data};
-}
-function parseDate(value){
- if(value===null||value===undefined||value==="")return 0;
- if(typeof value==="number")return value<1e12?value*1000:value;
- const parsed=Date.parse(value);return Number.isFinite(parsed)?parsed:0;
-}
-function firstDefined(obj,keys){
- for(const key of keys){if(obj&&obj[key]!==undefined&&obj[key]!==null)return obj[key]}
- return undefined;
-}
-function applyProfile(data={}){
- profile=data;
- const subscription=data.subscription||{};
- const proUntil=parseDate(firstDefined(data,["proUntil","pro_until","proExpiresAt","pro_expires_at"]) ??
-                          firstDefined(subscription,["expiresAt","expires_at","proUntil","pro_until"]));
- const activeValue=firstDefined(data,["isPro","proActive","pro_active"]) ??
-                   firstDefined(subscription,["active","isActive","is_active"]);
- serverPro=activeValue===true||activeValue===1||activeValue==="true"||proUntil>Date.now();
- serverProUntil=proUntil;
- const rem=firstDefined(data,["remaining","freeRemaining","attemptsRemaining","free_remaining","remainingAttempts"]) ??
-           firstDefined(data.usage||{},["remaining","freeRemaining"]) ??
-           firstDefined(data.limits||{},["remaining","freeRemaining"]);
- const used=firstDefined(data,["usedCount","used_count"]) ?? firstDefined(data.usage||{},["usedCount","used_count"]);
- if(rem!==undefined&&Number.isFinite(Number(rem)))serverRemaining=Math.max(0,Math.min(3,Number(rem)));
- else if(used!==undefined&&Number.isFinite(Number(used)))serverRemaining=Math.max(0,3-Number(used));
- else if(serverPro)serverRemaining=3;
- updateUI();
- if(authenticated&&!serverPro&&serverRemaining===0&&!limitGoalSent){trackGoal("limit_reached");limitGoalSent=true}
- if(serverRemaining>0||serverPro)limitGoalSent=false;
-}
-function setAuthState(ok){
- authenticated=!!ok;
- $("authPanel").style.display=authenticated?"none":"block";
- $("telegramLogin").style.display=authenticated?"none":"block";
- $("authStatus").textContent=authenticated?"Вы вошли через Telegram.":"Вы не вошли.";
- updateUI();
-}
-function clearSession(){
- sessionToken="";
- try{localStorage.removeItem(SESSION_KEY)}catch(e){}
- profile=null;serverRemaining=0;serverPro=false;serverProUntil=0;
- setAuthState(false);
-}
-async function loadProfile(){
- if(!sessionToken){setAuthState(false);return false}
- try{
-  const {response,data}=await apiRequest("/api/me");
-  if(response.status===401||response.status===403){clearSession();return false}
-  if(!response.ok||data.ok===false)throw new Error(data.error||"Не удалось загрузить профиль");
-  setAuthState(true);
-  applyProfile(data.profile||data.user||data);
-  return true;
- }catch(error){
-  console.warn("Ошибка загрузки профиля:",error);
-  $("authStatus").textContent="Не удалось обновить профиль. Проверьте соединение и обновите страницу.";
-  return false;
- }
-}
-window.onTelegramAuth=async function(user){
- try{
-  $("authStatus").textContent="Выполняется вход…";
-  const {response,data}=await apiRequest("/api/auth/telegram","POST",user);
-  if(!response.ok||data.ok===false)throw new Error(data.error||"Не удалось войти через Telegram");
-  const token=data.sessionToken||data.session_token||data.token;
-  if(!token)throw new Error("Сервер не вернул токен сессии");
-  sessionToken=token;
-  localStorage.setItem(SESSION_KEY,sessionToken);
-  setAuthState(true);
-  const loaded=await loadProfile();
-  if(!loaded)throw new Error("Не удалось загрузить профиль");
- }catch(error){
-  console.error("Ошибка авторизации Telegram:",error);
-  $("authStatus").textContent=error.message||"Не удалось войти через Telegram. Попробуйте ещё раз.";
-  setAuthState(false);
- }
-};
-const isPro=()=>authenticated&&serverPro;
-const remaining=()=>authenticated?serverRemaining:0;
-const gradients=[["#596cff","#a64bff"],["#ff784f","#ffbd59"],["#102c45","#168c91"],["#202020","#606060"]];
-let selectedGradient=0,uploadedImage=null,cardFormat="square",previewReady=false,pageHasFocus=document.visibilityState!=="hidden",wasPro=false,selectedBlockId="title",draggingBlock=null,dragOffsetX=0,dragOffsetY=0,activePointerId=null,snapLines={x:[],y:[]},pointerMoved=false,nextBlockNumber=1;
-const blocks=[
-{id:"title",name:"Заголовок",text:"НОВИНКА",oldPrice:"",x:80,y:290,fontSize:82,color:"#ffffff",visible:true,bold:true,starter:true},
-{id:"subtitle",name:"Подзаголовок",text:"Стильный аксессуар для вашего дома",oldPrice:"",x:80,y:410,fontSize:38,color:"#ffffff",visible:true,bold:false,starter:true},
-{id:"price",name:"Цена",text:"1 490 ₽",oldPrice:"2 490 ₽",x:80,y:760,fontSize:62,color:"#182033",visible:true,bold:true,starter:true},
-{id:"footer",name:"Нижняя подпись",text:"КАЧЕСТВО И СТИЛЬ",oldPrice:"",x:80,y:990,fontSize:29,color:"#ffffff",visible:true,bold:true,starter:true}
-];
-const starterPositions={square:{title:[80,290],subtitle:[80,410],price:[80,760],footer:[80,990]},vertical:{title:[80,340],subtitle:[80,490],price:[80,1010],footer:[80,1330]}};
-function safeArea(){return{x:canvas.width*.08,y:canvas.height*.08,w:canvas.width*.84,h:canvas.height*.84}}
-const CURRENT_FONT="Arial";
-function blockFont(block){return (block.bold ? "bold " : "") + block.fontSize + "px " + CURRENT_FONT}
-function linesFor(b){ctx.font=blockFont(b);let out=[],line="",max=canvas.width-100;for(const word of String(b.text||"").split(/\s+/).filter(Boolean)){let t=line?line+" "+word:word;if(ctx.measureText(t).width>max&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
-function bounds(b){ctx.font=blockFont(b);let ls=linesFor(b),w=Math.max(1,...ls.map(t=>ctx.measureText(t).width)),h=Math.max(b.fontSize*1.2,ls.length*b.fontSize*1.2);if(b.id==="price"&&b.oldPrice){ctx.font=`500 ${Math.round(b.fontSize*.45)}px Arial`;w=Math.max(w,ctx.measureText(b.oldPrice).width);h+=b.fontSize*.62}return{x:b.x,y:b.y,w,h,cx:b.x+w/2,cy:b.y+h/2,right:b.x+w,bottom:b.y+h,lines:ls,lineHeight:b.fontSize*1.2}}
-function clampBlock(b){let q=bounds(b),m=8;b.x=Math.max(m,Math.min(canvas.width-m-Math.min(q.w,canvas.width-2*m),b.x));b.y=Math.max(m,Math.min(canvas.height-m-Math.min(q.h,canvas.height-2*m),b.y))}
-function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function drawBackground(){if(uploadedImage){let s=Math.max(canvas.width/uploadedImage.width,canvas.height/uploadedImage.height),w=uploadedImage.width*s,h=uploadedImage.height*s;ctx.drawImage(uploadedImage,(canvas.width-w)/2,(canvas.height-h)/2,w,h);let g=ctx.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,"#0000001f");g.addColorStop(1,"#0000004d");ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height)}else{let c=selectedGradient>=0?gradients[selectedGradient]:[$("bgColorInput").value,$("bgColorInput").value],g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height)}}
-function drawBlock(b){if(!b.visible)return;let q=bounds(b);ctx.save();ctx.fillStyle=b.color;ctx.textAlign="left";ctx.textBaseline="top";ctx.font=(b.bold ? "bold " : "") + b.fontSize + "px " + CURRENT_FONT;q.lines.forEach((t,i)=>ctx.fillText(t,b.x,b.y+i*q.lineHeight));if(b.id==="price"&&b.oldPrice){let y=b.y+q.lines.length*q.lineHeight+b.fontSize*.08,sz=Math.round(b.fontSize*.45);ctx.font=`500 ${sz}px Arial`;ctx.globalAlpha=.72;ctx.fillText(b.oldPrice,b.x,y);let w=ctx.measureText(b.oldPrice).width;ctx.strokeStyle=b.color;ctx.lineWidth=Math.max(2,sz*.07);ctx.beginPath();ctx.moveTo(b.x,y+sz*.52);ctx.lineTo(b.x+w,y+sz*.52);ctx.stroke()}ctx.restore()}
-function drawDraft(){let safe=safeArea();if($("showGuides").checked){ctx.save();ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=2;ctx.setLineDash([9,8]);ctx.strokeRect(safe.x,safe.y,safe.w,safe.h);ctx.setLineDash([]);ctx.strokeStyle="rgba(255,255,255,.48)";ctx.beginPath();ctx.moveTo(canvas.width/2-13,canvas.height/2);ctx.lineTo(canvas.width/2+13,canvas.height/2);ctx.moveTo(canvas.width/2,canvas.height/2-13);ctx.lineTo(canvas.width/2,canvas.height/2+13);ctx.stroke();ctx.restore()}
-if($("showGrid").checked){ctx.save();ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=1;ctx.setLineDash([5,7]);for(let i=1;i<=2;i++){let x=canvas.width*i/3,y=canvas.height*i/3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}ctx.restore()}
-for(const b of blocks){if(!b.visible)continue;let q=bounds(b);ctx.save();ctx.strokeStyle=b.id===selectedBlockId?"#ffe36e":"rgba(255,255,255,.78)";ctx.lineWidth=b.id===selectedBlockId?3:2;ctx.setLineDash(b.id===selectedBlockId?[]:[8,7]);ctx.strokeRect(b.x-7,b.y-6,q.w+14,q.h+12);ctx.setLineDash([]);ctx.restore()}
-if(snapLines.x.length||snapLines.y.length){ctx.save();ctx.strokeStyle="#ffe45e";ctx.lineWidth=2;ctx.setLineDash([9,6]);for(const x of snapLines.x){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke()}for(const y of snapLines.y){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}ctx.restore()}
-ctx.save();let label="Черновик • нажмите «Создать карточку»";ctx.font="bold 22px Arial";let w=ctx.measureText(label).width+44,x=(canvas.width-w)/2,y=canvas.height-75;ctx.fillStyle="#0c1323aa";roundRect(x,y,w,54,13);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,canvas.width/2,y+27);ctx.restore()}
-function render(){ctx.clearRect(0,0,canvas.width,canvas.height);drawBackground();blocks.forEach(drawBlock);if(!previewReady)drawDraft()}
-function markDirty(){previewReady=false;render();updateUI()}
-function renderEditor(){let list=$("blockList");list.innerHTML="";blocks.forEach(b=>{let card=document.createElement("div");card.className="block-card"+(b.id===selectedBlockId?" selected":"");card.addEventListener("click",()=>selectBlock(b.id));let head=document.createElement("div");head.className="block-card-header";let name=document.createElement("strong");name.textContent=b.name;let vis=document.createElement("label");vis.className="visibility-label";let check=document.createElement("input");check.type="checkbox";check.checked=b.visible;check.addEventListener("click",e=>e.stopPropagation());check.addEventListener("change",()=>{b.visible=check.checked;markDirty()});vis.append(check,document.createTextNode("Показывать"));head.append(name,vis);card.append(head);
-let tf=document.createElement("div");tf.className="block-field";let tl=document.createElement("label");tl.textContent="Текст";let ta=document.createElement("textarea");ta.value=b.text;ta.addEventListener("click",e=>e.stopPropagation());ta.addEventListener("input",()=>{b.text=ta.value;markDirty()});tf.append(tl,ta);card.append(tf);
-if(b.id==="price"){let of=document.createElement("div");of.className="block-field";let ol=document.createElement("label");ol.textContent="Старая цена";let oi=document.createElement("input");oi.value=b.oldPrice||"";oi.addEventListener("click",e=>e.stopPropagation());oi.addEventListener("input",()=>{b.oldPrice=oi.value;markDirty()});of.append(ol,oi);card.append(of)}
-let grid=document.createElement("div");grid.className="block-grid";let sf=document.createElement("div");sf.className="block-field";let sl=document.createElement("label");sl.textContent="Размер: "+b.fontSize+" px";let si=document.createElement("input");si.type="range";si.min=16;si.max=140;si.value=b.fontSize;si.addEventListener("input",()=>{b.fontSize=+si.value;sl.textContent="Размер: "+b.fontSize+" px";clampBlock(b);markDirty()});sf.append(sl,si);let cf=document.createElement("div");cf.className="block-field";let cl=document.createElement("label");cl.textContent="Цвет текста";let ci=document.createElement("input");ci.type="color";ci.value=b.color;ci.addEventListener("input",()=>{b.color=ci.value;markDirty()});cf.append(cl,ci);grid.append(sf,cf);card.append(grid);
-let bottom=document.createElement("div");bottom.className="block-bottom";let bold=document.createElement("label");bold.className="bold-label";bold.addEventListener("click",e=>e.stopPropagation());let bi=document.createElement("input");bi.type="checkbox";bi.checked=!!b.bold;bi.addEventListener("click",e=>e.stopPropagation());bi.addEventListener("change",()=>{b.bold=bi.checked;markDirty()});bold.append(bi,document.createTextNode("Жирный"));bottom.append(bold);if(!b.starter){let del=document.createElement("button");del.className="delete-btn";del.type="button";del.textContent="Удалить";del.addEventListener("click",e=>{e.stopPropagation();blocks.splice(blocks.indexOf(b),1);if(selectedBlockId===b.id)selectedBlockId=blocks[0]?.id||null;renderEditor();markDirty()});bottom.append(del)}card.append(bottom);list.append(card)})}
-function selectBlock(id){selectedBlockId=id;renderEditor();render();$("alignHint").textContent="Выбран: "+(blocks.find(b=>b.id===id)?.name||"блок")}
-function activeBlock(){return blocks.find(b=>b.id===selectedBlockId&&b.visible)}
-function needActive(){let b=activeBlock();if(!b)$("alignHint").textContent="Выберите блок на карточке или в списке.";return b}
-function applyAlign(mode){let b=needActive();if(!b)return;let q=bounds(b),s=safeArea();if(mode==="left")b.x=s.x;else if(mode==="centerX")b.x=canvas.width/2-q.w/2;else if(mode==="right")b.x=s.x+s.w-q.w;else if(mode==="top")b.y=s.y;else if(mode==="centerY")b.y=canvas.height/2-q.h/2;else if(mode==="bottom")b.y=s.y+s.h-q.h;clampBlock(b);markDirty();selectBlock(b.id)}
-function alignAll(mode){let arr=blocks.filter(b=>b.visible);if(!arr.length)return;let s=safeArea();arr.forEach(b=>{let q=bounds(b);if(mode==="center")b.x=canvas.width/2-q.w/2;if(mode==="left")b.x=s.x;if(mode==="right")b.x=s.x+s.w-q.w;clampBlock(b)});markDirty()}
-function distribute(){let arr=blocks.filter(b=>b.visible).sort((a,b)=>a.y-b.y);if(arr.length<2){$("alignHint").textContent="Для распределения нужно минимум два видимых блока.";return}let top=safeArea().y,bottom=safeArea().y+safeArea().h,total=arr.reduce((sum,b)=>sum+bounds(b).h,0),gap=(bottom-top-total)/(arr.length-1);if(gap<0){$("alignHint").textContent="Блоки слишком высокие для равномерного распределения в safe area.";return}let y=top;arr.forEach(b=>{b.y=y;y+=bounds(b).h+gap});markDirty()}
-function resetLayout(){blocks.forEach((b,i)=>{if(b.starter){let p=starterPositions[cardFormat][b.id];b.x=p[0];b.y=p[1]}else{b.x=80;b.y=Math.min(canvas.height-100,canvas.height*.55+i*45)}clampBlock(b)});markDirty()}
-function addText(){let id="custom-"+nextBlockNumber++,b={id,name:"Текст "+(nextBlockNumber-1),text:"Новый текст",oldPrice:"",x:80,y:Math.min(canvas.height-100,canvas.height*.55+blocks.length*38),fontSize:40,color:"#ffffff",visible:true,bold:false,starter:false};blocks.push(b);selectedBlockId=id;renderEditor();markDirty()}
-function setFormat(f){if(f===cardFormat)return;let old=canvas.height;cardFormat=f;canvas.width=1080;canvas.height=f==="square"?1080:1440;$("squareBtn").classList.toggle("active",f==="square");$("verticalBtn").classList.toggle("active",f==="vertical");$("previewSize").textContent=`1080 × ${canvas.height}`;let ratio=canvas.height/old;blocks.forEach(b=>{b.y*=ratio;clampBlock(b)});markDirty()}
-function snapPosition(b){snapLines={x:[],y:[]};if($("disableSnap").checked)return;let q=bounds(b),s=safeArea(),threshold=10,targetsX=[{v:s.x,t:"left"},{v:canvas.width/2,t:"center"},{v:s.x+s.w,t:"right"}],targetsY=[{v:s.y,t:"top"},{v:canvas.height/2,t:"center"},{v:s.y+s.h,t:"bottom"}];
-blocks.filter(o=>o!==b&&o.visible).forEach(o=>{let z=bounds(o);targetsX.push({v:z.x,t:"left"},{v:z.cx,t:"center"},{v:z.right,t:"right"});targetsY.push({v:z.y,t:"top"},{v:z.cy,t:"center"},{v:z.bottom,t:"bottom"})});
-if($("snapGrid").checked){[1/3,2/3].forEach(n=>{targetsX.push({v:canvas.width*n,t:"grid"});targetsY.push({v:canvas.height*n,t:"grid"})})}
-let candidatesX=[{p:b.x,k:"left"},{p:b.x+q.w/2,k:"center"},{p:b.x+q.w,k:"right"}],candidatesY=[{p:b.y,k:"top"},{p:b.y+q.h/2,k:"center"},{p:b.y+q.h,k:"bottom"}],bestX=null,bestY=null;
-for(let c of candidatesX)for(let t of targetsX){let d=t.v-c.p;if(Math.abs(d)<=threshold&&(!bestX||Math.abs(d)<Math.abs(bestX.d)))bestX={d,line:t.v}}
-for(let c of candidatesY)for(let t of targetsY){let d=t.v-c.p;if(Math.abs(d)<=threshold&&(!bestY||Math.abs(d)<Math.abs(bestY.d)))bestY={d,line:t.v}}
-if(bestX){b.x+=bestX.d;snapLines.x=[bestX.line]}if(bestY){b.y+=bestY.d;snapLines.y=[bestY.line]}}
-function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
-function hitTest(p){for(let i=blocks.length-1;i>=0;i--){let b=blocks[i];if(!b.visible)continue;let q=bounds(b);if(p.x>=q.x-12&&p.x<=q.x+q.w+12&&p.y>=q.y-12&&p.y<=q.y+q.h+12)return b}return null}
-canvas.addEventListener("pointerdown",e=>{if(!pageHasFocus||!authenticated||(!isPro()&&remaining()===0&&!previewReady))return;let p=point(e),b=hitTest(p);if(!b){selectedBlockId=null;renderEditor();render();return}selectBlock(b.id);draggingBlock=b;dragOffsetX=p.x-b.x;dragOffsetY=p.y-b.y;activePointerId=e.pointerId;pointerMoved=false;canvas.setPointerCapture(e.pointerId);e.preventDefault()});
-canvas.addEventListener("pointermove",e=>{if(!draggingBlock||e.pointerId!==activePointerId)return;let p=point(e),nx=p.x-dragOffsetX,ny=p.y-dragOffsetY;if(Math.abs(nx-draggingBlock.x)>1||Math.abs(ny-draggingBlock.y)>1)pointerMoved=true;draggingBlock.x=nx;draggingBlock.y=ny;clampBlock(draggingBlock);if(!e.altKey)snapPosition(draggingBlock);else snapLines={x:[],y:[]};clampBlock(draggingBlock);previewReady=false;render();updateUI();e.preventDefault()});
-function endDrag(e){if(!draggingBlock)return;if(e&&activePointerId!==null&&e.pointerId!==activePointerId)return;let moved=pointerMoved;draggingBlock=null;activePointerId=null;snapLines={x:[],y:[]};canvas.classList.remove("dragging");if(moved)markDirty();else render();updateUI()}
-canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);canvas.addEventListener("lostpointercapture",endDrag);
-function updateSubscription(){
- let el=$("subscriptionStatus");
- if(isPro()){
-  let dateText=serverProUntil?new Date(serverProUntil).toLocaleDateString("ru-RU"):"дата не указана";
-  let days=serverProUntil?Math.max(0,Math.ceil((serverProUntil-Date.now())/86400000)):null;
-  el.textContent=`Pro активен до ${dateText}${days!==null?` (осталось ${days} дн.)`:""}`;
-  el.className="subscription-status active";
- }else if(serverProUntil>0){
-  el.textContent="Подписка истекла. Активируйте новый код Pro.";
-  el.className="subscription-status expired";
- }else{
-  el.textContent=authenticated?"Pro не активирован.":"Войдите через Telegram, чтобы активировать код Pro.";
-  el.className="subscription-status";
- }
-}
-function updateUI(){
- let pro=isPro();
- if(wasPro&&!pro){previewReady=false;render()}
- wasPro=pro;
- let exhausted=authenticated&&!pro&&remaining()===0&&!previewReady;
- let lock=!authenticated||exhausted;
- canvasWrap.classList.toggle("locked",lock);
- canvasWrap.classList.toggle("focus-blur",!pageHasFocus);
- $("lockTitle").textContent=!authenticated?"Требуется вход":"Лимит исчерпан";
- $("lockDescription").textContent=!authenticated
-  ?"Войдите через Telegram, чтобы создавать карточки и скачивать PNG."
-  :"Лимит исчерпан. Купите Pro или введите код.";
- $("downloadBtn").disabled=!authenticated||!previewReady;
- $("createBtn").disabled=!authenticated||(!pro&&remaining()===0);
- $("createBtn").textContent=!authenticated?"Войдите через Telegram":pro?"Создать карточку":remaining()>0?`Создать карточку (осталось ${remaining()} из 3)`:"Лимит исчерпан";
- $("remainingText").textContent=!authenticated?"Войдите через Telegram, чтобы начать."
-  :pro?"Pro: безлимитное создание карточек":`Бесплатно осталось: ${remaining()} из 3`;
- $("mainStatus").textContent=!authenticated?"Не выполнен вход":pro?"Pro активен":`Осталось ${remaining()} из 3`;
- $("mainStatus").classList.toggle("pro",pro);
- updateSubscription();
-}
-async function createCard(){
- if(!pageHasFocus)return;
- if(!authenticated||!sessionToken){message("Сначала войдите через Telegram.","error");setAuthState(false);return}
- if(!isPro()&&remaining()<=0){trackGoal("limit_reached");limitGoalSent=true;updateUI();return}
- $("createBtn").disabled=true;
- $("createBtn").textContent="Создаём…";
- try{
-  const {response,data}=await apiRequest("/api/consume-free","POST",{});
-  if(response.status===403||data.error==="limit"||data.code==="LIMIT_EXCEEDED"||data.code==="limit"){
-   serverRemaining=0;previewReady=false;trackGoal("limit_reached");limitGoalSent=true;
-   message("Лимит исчерпан. Купите Pro или введите код.","error");
-   updateUI();return;
-  }
-  if(!response.ok||data.ok!==true){
-   throw new Error(data.message||data.error||"Не удалось создать карточку. Попробуйте ещё раз.");
-  }
-  const returnedProfile=data.profile||data.user||data;
-  const hasQuota=firstDefined(returnedProfile,["remaining","freeRemaining","attemptsRemaining","free_remaining","remainingAttempts","usedCount","used_count"])!==undefined;
-  const hasPro=firstDefined(returnedProfile,["isPro","proActive","pro_active","proUntil","pro_until","proExpiresAt","pro_expires_at"])!==undefined;
-  if(hasQuota||hasPro)applyProfile(returnedProfile);
-  else await loadProfile();
-  previewReady=true;snapLines={x:[],y:[]};render();updateUI();
-  trackGoal("create_card");
- }catch(error){
-  console.error("Ошибка создания карточки:",error);
-  message(error.message||"Ошибка связи с сервером.","error");
-  updateUI();
- }finally{
-  $("createBtn").disabled=!authenticated||(!isPro()&&remaining()===0);
- }
-}
-function download(){
- if(!pageHasFocus)return;
- if(!authenticated){alert("Сначала войдите через Telegram.");return}
- if(!previewReady){alert("Сначала нажмите «Создать карточку».");return}
- render();
- let ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- try{
-  let url=canvas.toDataURL("image/png");
-  if(ios){
-   $("iosModal").classList.add("show");
-   let win=window.open();
-   if(win){win.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111"><img src="'+url+'" style="width:100%;height:auto"></body>');win.document.close()}
-   trackGoal("download_png");return;
-  }
-  let a=document.createElement("a");
-  a.download=cardFormat==="square"?"card-1080x1080.png":"card-1080x1440.png";
-  a.href=url;document.body.appendChild(a);a.click();a.remove();trackGoal("download_png");
- }catch(e){alert("Не удалось скачать PNG. Попробуйте ещё раз.")}
-}
-async function activate(){
- if(!authenticated||!sessionToken){message("Сначала войдите через Telegram.","error");return}
- let code=$("proCodeInput").value.trim().toUpperCase();
- if(!code)return message("Неверный код.","error");
- $("activateBtn").disabled=true;
- try{
-  const {response,data}=await apiRequest("/api/redeem-code","POST",{code});
-  if(!response.ok||data.ok!==true){
-   const err=String(data.error||data.code||"").toLowerCase();
-   if(response.status===409||err.includes("used")||err.includes("already")||err.includes("использ")){
-    message("Код уже использован.","error");
-   }else if(response.status===401||response.status===403&&err.includes("auth")){
-    message("Войдите через Telegram заново.","error");
-   }else{
-    message("Неверный код.","error");
-   }
-   return;
-  }
-  const returnedProfile=data.profile||data.user||data;
-  applyProfile(returnedProfile);
-  if(!serverPro){
-   const expiry=parseDate(firstDefined(data,["proUntil","pro_until","proExpiresAt","pro_expires_at"]) ??
-                         firstDefined(returnedProfile,["proUntil","pro_until","proExpiresAt","pro_expires_at"]));
-   if(expiry){serverProUntil=expiry;serverPro=true;updateUI()}
-   else await loadProfile();
-  }
-  $("proCodeInput").value="";
-  previewReady=true;trackGoal("pro_activated");
-  message("Pro успешно активирован!","success");
-  render();updateUI();
- }catch(error){
-  console.error("Ошибка активации Pro:",error);
-  message("Не удалось проверить код. Попробуйте ещё раз.","error");
- }finally{$("activateBtn").disabled=false}
-}
-function message(t,c){$("codeMessage").textContent=t;$("codeMessage").className="message "+c}
-$("addTextBtn").addEventListener("click",addText);$("resetPositionsBtn").addEventListener("click",resetLayout);$("resetLayoutBtn").addEventListener("click",resetLayout);$("squareBtn").addEventListener("click",()=>setFormat("square"));$("verticalBtn").addEventListener("click",()=>setFormat("vertical"));$("createBtn").addEventListener("click",createCard);$("downloadBtn").addEventListener("click",download);$("activateBtn").addEventListener("click",activate);
-document.querySelector(".buy-link").addEventListener("click",()=>trackGoal("click_buy"));$("closeModalBtn").addEventListener("click",()=>$("iosModal").classList.remove("show"));
-document.querySelectorAll("[data-align]").forEach(btn=>btn.addEventListener("click",()=>applyAlign(btn.dataset.align)));
-$("centerCanvasBtn").addEventListener("click",()=>{let b=needActive();if(!b)return;let q=bounds(b);b.x=(canvas.width-q.w)/2;b.y=(canvas.height-q.h)/2;clampBlock(b);markDirty();selectBlock(b.id)});
-$("allCenterBtn").addEventListener("click",()=>alignAll("center"));$("allLeftBtn").addEventListener("click",()=>alignAll("left"));$("allRightBtn").addEventListener("click",()=>alignAll("right"));$("distributeBtn").addEventListener("click",distribute);
-$("bgColorInput").addEventListener("input",()=>{selectedGradient=-1;uploadedImage=null;$("imageInput").value="";document.querySelectorAll(".gradient-option").forEach(b=>b.classList.remove("active"));markDirty()});
-document.querySelectorAll(".gradient-option").forEach(btn=>btn.addEventListener("click",()=>{selectedGradient=+btn.dataset.gradient;uploadedImage=null;$("imageInput").value="";document.querySelectorAll(".gradient-option").forEach(b=>b.classList.toggle("active",b===btn));markDirty()}));
-$("imageInput").addEventListener("change",e=>{let file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert("Выберите изображение.");e.target.value="";return}let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{uploadedImage=img;selectedGradient=-1;document.querySelectorAll(".gradient-option").forEach(b=>b.classList.remove("active"));markDirty()};img.onerror=()=>alert("Не удалось загрузить изображение.");img.src=reader.result};reader.onerror=()=>alert("Ошибка чтения файла.");reader.readAsDataURL(file);markDirty()});
-$("proCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")activate()});$("proCodeInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase());
-document.addEventListener("contextmenu",e=>e.preventDefault());
-function setFocus(f){pageHasFocus=f;canvasWrap.classList.toggle("focus-blur",!f);updateUI()}
-document.addEventListener("visibilitychange",()=>setFocus(document.visibilityState!=="hidden"));window.addEventListener("blur",()=>setFocus(false));window.addEventListener("focus",()=>{if(document.visibilityState!=="hidden")setFocus(true)});
-setInterval(()=>{if(sessionToken)loadProfile();else updateUI()},60000);
-renderEditor();render();setAuthState(!!sessionToken);updateUI();if(sessionToken)loadProfile();
-</script>
+    function uid(prefix) {
+      return prefix + Math.random().toString(36).slice(2, 8);
+    }
+
+    function defaultTexts(format) {
+      const H = format === "story" ? 1920 : 1080;
+      const s = H / 1080;
+      return [
+        { id: "title", text: "Название товара", x: 80, y: Math.round(150 * s), fontSize: 64, color: "#ffffff", bold: true, visible: true, fontFamily: "Montserrat" },
+        { id: "subtitle", text: "Краткое описание и польза для клиента", x: 80, y: Math.round(250 * s), fontSize: 32, color: "#ffffff", bold: false, visible: true, fontFamily: "Montserrat" },
+        { id: "price", text: "1 990 ₽", x: 80, y: Math.round(700 * s), fontSize: 72, color: "#ffffff", bold: true, visible: true, fontFamily: "Oswald" },
+        { id: "oldPrice", text: "3 500 ₽", x: 80, y: Math.round(790 * s), fontSize: 32, color: "#ffe4e6", bold: false, visible: true, fontFamily: "Montserrat", strike: true },
+        { id: "contacts", text: "@shop  ·  +7 900 000-00-00", x: 80, y: H - 140, fontSize: 26, color: "#ffffff", bold: false, visible: true, fontFamily: "Montserrat" }
+      ];
+    }
+
+    function blankEditor() {
+      return {
+        format: "square",
+        bg: { type: "gradient", value: ["#667eea", "#764ba2"] },
+        texts: defaultTexts("square"),
+        logo: null,
+        decorations: { sale: false, neu: true, underline: true, priceFrame: false },
+        showGrid: false,
+        snap: true
+      };
+    }
+
+    const TEMPLATES = [
+      {
+        id: "new", title: "Новинка", pro: false, format: "square",
+        bg: { type: "gradient", value: ["#667eea", "#764ba2"] },
+        decorations: { sale: false, neu: true, underline: true, priceFrame: false },
+        texts: [
+          { id: "title", text: "НОВИНКА", x: 80, y: 160, fontSize: 72, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Уже в наличии — успейте заказать", x: 80, y: 260, fontSize: 32, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "2 490 ₽", x: 80, y: 720, fontSize: 76, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "3 200 ₽", x: 80, y: 820, fontSize: 30, color: "#fde68a", bold: false, visible: true, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Пишите в Direct", x: 80, y: 960, fontSize: 26, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "sale", title: "Скидка", pro: false, format: "square",
+        bg: { type: "gradient", value: ["#f093fb", "#f5576c"] },
+        decorations: { sale: true, neu: false, underline: false, priceFrame: true },
+        texts: [
+          { id: "title", text: "−30% СЕГОДНЯ", x: 80, y: 180, fontSize: 68, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "На весь ассортимент до конца недели", x: 80, y: 280, fontSize: 30, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "1 393 ₽", x: 80, y: 700, fontSize: 80, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "1 990 ₽", x: 80, y: 800, fontSize: 34, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Промокод: WEEK30", x: 80, y: 960, fontSize: 28, color: "#fff", bold: true, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "price", title: "Прайс-лист", pro: false, format: "story",
+        bg: { type: "gradient", value: ["#0f0c29", "#302b63", "#24243e"] },
+        decorations: { sale: false, neu: false, underline: true, priceFrame: false },
+        texts: [
+          { id: "title", text: "ПРАЙС", x: 80, y: 220, fontSize: 80, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Услуги этой недели", x: 80, y: 330, fontSize: 32, color: "#c4b5fd", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "Стрижка  1 500 ₽\nОкрашивание  4 500 ₽\nУкладка  2 000 ₽", x: 80, y: 520, fontSize: 40, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "oldPrice", text: "", x: 80, y: 900, fontSize: 28, color: "#fff", bold: false, visible: false, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Запись: @studio", x: 80, y: 1720, fontSize: 28, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "book", title: "Запись", pro: false, format: "square",
+        bg: { type: "gradient", value: ["#43e97b", "#38f9d7"] },
+        decorations: { sale: false, neu: false, underline: true, priceFrame: false },
+        texts: [
+          { id: "title", text: "ОНЛАЙН-ЗАПИСЬ", x: 64, y: 180, fontSize: 56, color: "#052e16", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Свободные окна на эту неделю", x: 64, y: 280, fontSize: 30, color: "#14532d", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "с 12:00", x: 64, y: 700, fontSize: 72, color: "#052e16", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "осталось 4 места", x: 64, y: 800, fontSize: 28, color: "#14532d", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "contacts", text: "Напишите «хочу» в директ", x: 64, y: 960, fontSize: 26, color: "#052e16", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "promo", title: "Акция", pro: false, format: "square",
+        bg: { type: "gradient", value: ["#fa709a", "#fee140"] },
+        decorations: { sale: true, neu: false, underline: false, priceFrame: true },
+        texts: [
+          { id: "title", text: "АКЦИЯ 2+1", x: 80, y: 170, fontSize: 72, color: "#111", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Третий товар в подарок при заказе от 3 000 ₽", x: 80, y: 280, fontSize: 30, color: "#111", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "от 3 000 ₽", x: 80, y: 720, fontSize: 68, color: "#111", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "только до воскресенья", x: 80, y: 820, fontSize: 28, color: "#111", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "contacts", text: "Самовывоз и доставка", x: 80, y: 960, fontSize: 26, color: "#111", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "review", title: "Отзыв", pro: false, format: "square",
+        bg: { type: "color", value: "#1e3a5f" },
+        decorations: { sale: false, neu: false, underline: false, priceFrame: false },
+        texts: [
+          { id: "title", text: "«Сделали лучше, чем ждала»", x: 80, y: 220, fontSize: 48, color: "#fff", bold: true, visible: true, fontFamily: "Georgia" },
+          { id: "subtitle", text: "Анна, клиент студии. Заказ за 4 дня, всё в срок.", x: 80, y: 420, fontSize: 32, color: "#dbeafe", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "5,0 ★★★★★", x: 80, y: 720, fontSize: 48, color: "#fde68a", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "", x: 80, y: 800, fontSize: 24, color: "#fff", bold: false, visible: false, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Больше отзывов — в профиле", x: 80, y: 960, fontSize: 26, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "service", title: "Услуга", pro: false, format: "square",
+        bg: { type: "gradient", value: ["#4facfe", "#00f2fe"] },
+        decorations: { sale: false, neu: false, underline: true, priceFrame: true },
+        texts: [
+          { id: "title", text: "КОНСУЛЬТАЦИЯ", x: 80, y: 170, fontSize: 56, color: "#0b1220", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Разберём задачу и составим план на 30 минут", x: 80, y: 270, fontSize: 30, color: "#0b1220", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "0 ₽", x: 80, y: 720, fontSize: 80, color: "#0b1220", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "далее от 4 900 ₽", x: 80, y: 820, fontSize: 28, color: "#0b1220", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "contacts", text: "telegram: @expert", x: 80, y: 960, fontSize: 26, color: "#0b1220", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "event", title: "Анонс", pro: true, format: "story",
+        bg: { type: "gradient", value: ["#0f172a", "#1e3a5f"] },
+        decorations: { sale: false, neu: true, underline: true, priceFrame: false },
+        texts: [
+          { id: "title", text: "ЭФИР\nВ 19:00", x: 80, y: 280, fontSize: 84, color: "#fff", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "subtitle", text: "Разбираем ошибки в карточках товара", x: 80, y: 560, fontSize: 34, color: "#bfdbfe", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "бесплатно", x: 80, y: 1400, fontSize: 56, color: "#fde68a", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "ссылка в шапке профиля", x: 80, y: 1500, fontSize: 28, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "contacts", text: "Не забудьте включить напоминание", x: 80, y: 1720, fontSize: 26, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "product", title: "Товар", pro: true, format: "square",
+        bg: { type: "color", value: "#fef3c7" },
+        decorations: { sale: false, neu: true, underline: false, priceFrame: true },
+        texts: [
+          { id: "title", text: "Сумка Daily", x: 80, y: 140, fontSize: 56, color: "#1c1917", bold: true, visible: true, fontFamily: "Playfair Display" },
+          { id: "subtitle", text: "Натуральная кожа, три цвета", x: 80, y: 230, fontSize: 28, color: "#44403c", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "8 900 ₽", x: 80, y: 760, fontSize: 68, color: "#1c1917", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "10 500 ₽", x: 80, y: 850, fontSize: 28, color: "#78716c", bold: false, visible: true, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Доставка 1–3 дня", x: 80, y: 960, fontSize: 24, color: "#1c1917", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      },
+      {
+        id: "vip", title: "Спецпредложение", pro: true, format: "story",
+        bg: { type: "gradient", value: ["#000000", "#4c1d95"] },
+        decorations: { sale: false, neu: false, underline: true, priceFrame: true },
+        texts: [
+          { id: "title", text: "PRIVATE", x: 80, y: 260, fontSize: 72, color: "#fde68a", bold: true, visible: true, fontFamily: "Unbounded" },
+          { id: "subtitle", text: "Закрытый набор на курс\nосталось 12 мест", x: 80, y: 380, fontSize: 36, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" },
+          { id: "price", text: "19 900 ₽", x: 80, y: 1280, fontSize: 72, color: "#fde68a", bold: true, visible: true, fontFamily: "Oswald" },
+          { id: "oldPrice", text: "29 900 ₽", x: 80, y: 1380, fontSize: 32, color: "#e9d5ff", bold: false, visible: true, fontFamily: "Montserrat", strike: true },
+          { id: "contacts", text: "Заявка в боте @shop", x: 80, y: 1720, fontSize: 28, color: "#fff", bold: false, visible: true, fontFamily: "Montserrat" }
+        ]
+      }
+    ];
+
+    let editor = blankEditor();
+    let created = false;
+    let selectedId = "title";
+    let me = null;
+    let sessionToken = localStorage.getItem(LS_SESSION) || "";
+    let history = [];
+    let future = [];
+    let drag = null;
+    let guides = [];
+    let altOff = false;
+    let away = false;
+    let pollTimer = null;
+    const imgCache = {};
+
+    const cMain = document.getElementById("cMain");
+    const cOver = document.getElementById("cOver");
+    const ctx = cMain.getContext("2d");
+    const octx = cOver.getContext("2d");
+    const stage = document.getElementById("stage");
+
+    function track(goal) {
+      try { if (typeof ym === "function") ym(METRIKA_ID, "reachGoal", goal); } catch (e) {}
+    }
+
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function isPro() {
+      return !!(me && me.proActive);
+    }
+
+    function canvasSize() {
+      if (editor.format === "story") return { w: 1080, h: 1920 };
+      return { w: 1080, h: 1080 };
+    }
+
+    function clone(v) {
+      return JSON.parse(JSON.stringify(v));
+    }
+
+    function markDirty() {
+      if (created) created = false;
+      saveDraft();
+      syncChrome();
+    }
+
+    function pushHistory() {
+      history.push(clone(editor));
+      if (history.length > 24) history.shift();
+      future = [];
+      updateUndo();
+    }
+
+    function undo() {
+      if (!history.length) return;
+      future.push(clone(editor));
+      editor = history.pop();
+      created = false;
+      renderTextEditors();
+      redraw();
+      syncChrome();
+      updateUndo();
+    }
+
+    function redo() {
+      if (!future.length) return;
+      history.push(clone(editor));
+      editor = future.pop();
+      created = false;
+      renderTextEditors();
+      redraw();
+      syncChrome();
+      updateUndo();
+    }
+
+    function updateUndo() {
+      document.getElementById("btnUndo").disabled = !history.length;
+      document.getElementById("btnRedo").disabled = !future.length;
+    }
+
+    function saveDraft() {
+      try { localStorage.setItem(LS_DRAFT, JSON.stringify(editor)); } catch (e) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(LS_DRAFT);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && d.texts && d.bg) editor = Object.assign(blankEditor(), d);
+      } catch (e) {}
+    }
+
+    function getImage(src) {
+      if (!src) return null;
+      if (imgCache[src] && imgCache[src].complete) return imgCache[src];
+      if (!imgCache[src]) {
+        const im = new Image();
+        im.onload = () => redraw();
+        im.src = src;
+        imgCache[src] = im;
+      }
+      return imgCache[src].complete ? imgCache[src] : null;
+    }
+
+    function setCanvasDims() {
+      const { w, h } = canvasSize();
+      cMain.width = w; cMain.height = h;
+      cOver.width = w; cOver.height = h;
+    }
+
+    function applyFont(c, block) {
+      const family = fontStack(block.fontFamily || "Montserrat");
+      c.font = (block.bold ? "bold " : "") + block.fontSize + "px " + family;
+    }
+
+    function textLines(block) {
+      return String(block.text || "").split("\n");
+    }
+
+    function measureBlock(c, block) {
+      applyFont(c, block);
+      const lines = textLines(block);
+      let w = 0;
+      for (let i = 0; i < lines.length; i++) w = Math.max(w, c.measureText(lines[i]).width);
+      const lh = block.fontSize * 1.22;
+      return { w: Math.max(8, w), h: Math.max(block.fontSize, lh * lines.length) };
+    }
+
+    function logoRect() {
+      const L = editor.logo;
+      if (!L) return null;
+      return { x: L.x, y: L.y, w: L.w, h: L.h };
+    }
+
+    function drawImageCover(c, img, w, h) {
+      const ir = img.width / img.height;
+      const cr = w / h;
+      let dw, dh, dx, dy;
+      if (ir > cr) { dh = h; dw = h * ir; dx = (w - dw) / 2; dy = 0; }
+      else { dw = w; dh = w / ir; dx = 0; dy = (h - dh) / 2; }
+      c.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function fillBg(c, w, h, bg) {
+      if (bg.type === "image" && bg.value) {
+        const im = getImage(bg.value);
+        if (im) drawImageCover(c, im, w, h);
+        else {
+          c.fillStyle = "#1e1b4b";
+          c.fillRect(0, 0, w, h);
+        }
+        return;
+      }
+      if (bg.type === "gradient") {
+        const g = c.createLinearGradient(0, 0, w, h);
+        const cols = bg.value;
+        cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col));
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+        return;
+      }
+      c.fillStyle = bg.value || "#111";
+      c.fillRect(0, 0, w, h);
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawTextBlock(c, block) {
+      if (!block.visible) return;
+      applyFont(c, block);
+      c.fillStyle = block.color || "#fff";
+      c.textBaseline = "top";
+      c.textAlign = "left";
+      const lines = textLines(block);
+      const lh = block.fontSize * 1.22;
+      for (let i = 0; i < lines.length; i++) {
+        const tx = block.x, ty = block.y + i * lh;
+        c.fillText(lines[i], tx, ty);
+        if (block.strike) {
+          const tw = c.measureText(lines[i]).width;
+          c.strokeStyle = block.color || "#fff";
+          c.lineWidth = Math.max(2, block.fontSize * 0.07);
+          c.beginPath();
+          c.moveTo(tx, ty + block.fontSize * 0.55);
+          c.lineTo(tx + tw, ty + block.fontSize * 0.55);
+          c.stroke();
+        }
+      }
+    }
+
+    function drawCard(c, w, h) {
+      fillBg(c, w, h, editor.bg);
+      const L = editor.logo;
+      if (L && L.src) {
+        const im = getImage(L.src);
+        if (im) c.drawImage(im, L.x, L.y, L.w, L.h);
+      }
+      const title = editor.texts.find((t) => t.id === "title");
+      const price = editor.texts.find((t) => t.id === "price");
+      if (editor.decorations.priceFrame && price && price.visible) {
+        const m = measureBlock(c, price);
+        c.save();
+        c.strokeStyle = price.color || "#fff";
+        c.lineWidth = 6;
+        roundRect(c, price.x - 24, price.y - 18, m.w + 48, m.h + 36, 18);
+        c.stroke();
+        c.restore();
+      }
+      editor.texts.forEach((t) => drawTextBlock(c, t));
+      if (editor.decorations.underline && title && title.visible) {
+        const m = measureBlock(c, title);
+        c.strokeStyle = title.color || "#fff";
+        c.lineWidth = 5;
+        c.beginPath();
+        c.moveTo(title.x, title.y + m.h + 10);
+        c.lineTo(title.x + Math.min(m.w, 420), title.y + m.h + 10);
+        c.stroke();
+      }
+      if (editor.decorations.sale) {
+        c.save();
+        c.fillStyle = "#e11d48";
+        roundRect(c, w - 250, 48, 186, 70, 16);
+        c.fill();
+        c.fillStyle = "#fff";
+        c.font = "bold 36px Oswald, sans-serif";
+        c.textBaseline = "middle";
+        c.fillText("SALE", w - 208, 84);
+        c.restore();
+      }
+      if (editor.decorations.neu) {
+        c.save();
+        c.fillStyle = "#059669";
+        roundRect(c, 48, 48, 160, 70, 16);
+        c.fill();
+        c.fillStyle = "#fff";
+        c.font = "bold 36px Oswald, sans-serif";
+        c.textBaseline = "middle";
+        c.fillText("NEW", 84, 84);
+        c.restore();
+      }
+    }
+
+    function drawOverlay() {
+      const { w, h } = canvasSize();
+      octx.clearRect(0, 0, w, h);
+      if (!created) {
+        octx.save();
+        octx.strokeStyle = "rgba(255,255,255,.55)";
+        octx.setLineDash([14, 10]);
+        octx.lineWidth = 3;
+        octx.strokeRect(SAFE, SAFE, w - SAFE * 2, h - SAFE * 2);
+        if (editor.showGrid) {
+          octx.strokeStyle = "rgba(255,255,255,.28)";
+          octx.setLineDash([6, 10]);
+          octx.beginPath();
+          octx.moveTo(w / 3, 0); octx.lineTo(w / 3, h);
+          octx.moveTo((w * 2) / 3, 0); octx.lineTo((w * 2) / 3, h);
+          octx.moveTo(0, h / 3); octx.lineTo(w, h / 3);
+          octx.moveTo(0, (h * 2) / 3); octx.lineTo(w, (h * 2) / 3);
+          octx.stroke();
+        }
+        editor.texts.forEach((t) => {
+          if (!t.visible) return;
+          const m = measureBlock(octx, t);
+          octx.strokeStyle = t.id === selectedId ? "rgba(99,102,241,.95)" : "rgba(255,255,255,.45)";
+          octx.setLineDash([8, 6]);
+          octx.lineWidth = t.id === selectedId ? 4 : 2;
+          octx.strokeRect(t.x - 6, t.y - 6, m.w + 12, m.h + 12);
+        });
+        octx.restore();
+      } else if (selectedId) {
+        const t = editor.texts.find((b) => b.id === selectedId);
+        if (t && t.visible) {
+          const m = measureBlock(octx, t);
+          octx.save();
+          octx.strokeStyle = "rgba(99,102,241,.8)";
+          octx.setLineDash([6, 4]);
+          octx.lineWidth = 3;
+          octx.strokeRect(t.x - 6, t.y - 6, m.w + 12, m.h + 12);
+          octx.restore();
+        }
+      }
+      if (editor.logo) {
+        const L = editor.logo;
+        octx.save();
+        octx.strokeStyle = selectedId === "logo" ? "rgba(99,102,241,.95)" : "rgba(255,255,255,.4)";
+        octx.setLineDash([8, 6]);
+        octx.lineWidth = 3;
+        octx.strokeRect(L.x, L.y, L.w, L.h);
+        if (selectedId === "logo") {
+          octx.fillStyle = "#4f46e5";
+          const hs = 18;
+          [[L.x, L.y], [L.x + L.w, L.y], [L.x, L.y + L.h], [L.x + L.w, L.y + L.h]].forEach((p) => {
+            octx.fillRect(p[0] - hs / 2, p[1] - hs / 2, hs, hs);
+          });
+        }
+        octx.restore();
+      }
+      if (guides.length) {
+        octx.save();
+        octx.strokeStyle = "#22d3ee";
+        octx.setLineDash([10, 8]);
+        octx.lineWidth = 3;
+        guides.forEach((g) => {
+          octx.beginPath();
+          if (g.type === "x") { octx.moveTo(g.v, 0); octx.lineTo(g.v, h); }
+          else { octx.moveTo(0, g.v); octx.lineTo(w, g.v); }
+          octx.stroke();
+        });
+        octx.restore();
+      }
+    }
+
+    function redraw() {
+      const { w, h } = canvasSize();
+      if (cMain.width !== w || cMain.height !== h) setCanvasDims();
+      drawCard(ctx, w, h);
+      drawOverlay();
+    }
+
+    function pointerToCanvas(e) {
+      const r = cOver.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * cOver.width,
+        y: ((e.clientY - r.top) / r.height) * cOver.height
+      };
+    }
+
+    function hitTest(p) {
+      if (editor.logo) {
+        const L = editor.logo;
+        const hs = 22;
+        const handles = [
+          { id: "nw", x: L.x, y: L.y },
+          { id: "ne", x: L.x + L.w, y: L.y },
+          { id: "sw", x: L.x, y: L.y + L.h },
+          { id: "se", x: L.x + L.w, y: L.y + L.h }
+        ];
+        if (selectedId === "logo") {
+          for (let i = 0; i < handles.length; i++) {
+            if (Math.abs(p.x - handles[i].x) <= hs && Math.abs(p.y - handles[i].y) <= hs) {
+              return { kind: "resize", handle: handles[i].id };
+            }
+          }
+        }
+        if (p.x >= L.x && p.x <= L.x + L.w && p.y >= L.y && p.y <= L.y + L.h) {
+          return { kind: "logo" };
+        }
+      }
+      for (let i = editor.texts.length - 1; i >= 0; i--) {
+        const t = editor.texts[i];
+        if (!t.visible) continue;
+        const m = measureBlock(ctx, t);
+        if (p.x >= t.x - 8 && p.x <= t.x + m.w + 8 && p.y >= t.y - 8 && p.y <= t.y + m.h + 8) {
+          return { kind: "text", id: t.id };
+        }
+      }
+      return null;
+    }
+
+    function snapEnabled() {
+      return editor.snap && !altOff;
+    }
+
+    function applySnap(x, y, bw, bh) {
+      guides = [];
+      if (!snapEnabled()) return { x, y };
+      const { w, h } = canvasSize();
+      const xs = [0, SAFE, w / 2, w - SAFE, w];
+      const ys = [0, SAFE, h / 2, h - SAFE, h];
+      editor.texts.forEach((t) => {
+        if (!t.visible || t.id === selectedId) return;
+        const m = measureBlock(ctx, t);
+        xs.push(t.x, t.x + m.w / 2, t.x + m.w);
+        ys.push(t.y, t.y + m.h / 2, t.y + m.h);
+      });
+      if (editor.logo && selectedId !== "logo") {
+        const L = editor.logo;
+        xs.push(L.x, L.x + L.w / 2, L.x + L.w);
+        ys.push(L.y, L.y + L.h / 2, L.y + L.h);
+      }
+      const edgesX = [x, x + bw / 2, x + bw];
+      const edgesY = [y, y + bh / 2, y + bh];
+      let dx = 0, dy = 0, bestX = SNAP + 1, bestY = SNAP + 1;
+      xs.forEach((tx) => {
+        edgesX.forEach((ex) => {
+          const d = Math.abs(ex - tx);
+          if (d < bestX && d <= SNAP) {
+            bestX = d;
+            dx = tx - ex;
+            guides = guides.filter((g) => g.type !== "x");
+            guides.push({ type: "x", v: tx });
+          }
+        });
+      });
+      ys.forEach((ty) => {
+        edgesY.forEach((ey) => {
+          const d = Math.abs(ey - ty);
+          if (d < bestY && d <= SNAP) {
+            bestY = d;
+            dy = ty - ey;
+            guides = guides.filter((g) => g.type !== "y");
+            guides.push({ type: "y", v: ty });
+          }
+        });
+      });
+      return { x: x + dx, y: y + dy };
+    }
+
+    function clampBox(x, y, bw, bh) {
+      const { w, h } = canvasSize();
+      const ww = Math.min(bw, w);
+      const hh = Math.min(bh, h);
+      return {
+        x: Math.max(0, Math.min(x, w - ww)),
+        y: Math.max(0, Math.min(y, h - hh))
+      };
+    }
+
+    function onPointerDown(e) {
+      e.preventDefault();
+      cOver.setPointerCapture(e.pointerId);
+      const p = pointerToCanvas(e);
+      const hit = hitTest(p);
+      if (!hit) {
+        selectedId = null;
+        renderTextEditors();
+        drawOverlay();
+        return;
+      }
+      pushHistory();
+      if (hit.kind === "text") {
+        selectedId = hit.id;
+        const t = editor.texts.find((b) => b.id === hit.id);
+        const m = measureBlock(ctx, t);
+        drag = { kind: "text", id: t.id, ox: p.x - t.x, oy: p.y - t.y, bw: m.w, bh: m.h };
+      } else if (hit.kind === "logo") {
+        selectedId = "logo";
+        const L = editor.logo;
+        drag = { kind: "logo", ox: p.x - L.x, oy: p.y - L.y, bw: L.w, bh: L.h };
+      } else if (hit.kind === "resize") {
+        selectedId = "logo";
+        const L = editor.logo;
+        drag = { kind: "resize", handle: hit.handle, x0: L.x, y0: L.y, w0: L.w, h0: L.h, px: p.x, py: p.y };
+      }
+      renderTextEditors();
+      syncFontSelect();
+      drawOverlay();
+    }
+
+    function onPointerMove(e) {
+      if (!drag) return;
+      e.preventDefault();
+      const p = pointerToCanvas(e);
+      if (drag.kind === "text") {
+        const t = editor.texts.find((b) => b.id === drag.id);
+        if (!t) return;
+        let nx = p.x - drag.ox, ny = p.y - drag.oy;
+        const sn = applySnap(nx, ny, drag.bw, drag.bh);
+        const cl = clampBox(sn.x, sn.y, drag.bw, drag.bh);
+        t.x = cl.x; t.y = cl.y;
+      } else if (drag.kind === "logo") {
+        const L = editor.logo;
+        let nx = p.x - drag.ox, ny = p.y - drag.oy;
+        const sn = applySnap(nx, ny, L.w, L.h);
+        const cl = clampBox(sn.x, sn.y, L.w, L.h);
+        L.x = cl.x; L.y = cl.y;
+      } else if (drag.kind === "resize" && editor.logo) {
+        const L = editor.logo;
+        const dx = p.x - drag.px, dy = p.y - drag.py;
+        let x = drag.x0, y = drag.y0, w = drag.w0, h = drag.h0;
+        const ratio = drag.w0 / drag.h0;
+        if (drag.handle.indexOf("e") >= 0) w = drag.w0 + dx;
+        if (drag.handle.indexOf("s") >= 0) h = drag.h0 + dy;
+        if (drag.handle.indexOf("w") >= 0) { w = drag.w0 - dx; x = drag.x0 + dx; }
+        if (drag.handle.indexOf("n") >= 0) { h = drag.h0 - dy; y = drag.y0 + dy; }
+        w = Math.max(60, w);
+        h = w / ratio;
+        if (drag.handle.indexOf("n") >= 0) y = drag.y0 + drag.h0 - h;
+        if (drag.handle.indexOf("w") >= 0) x = drag.x0 + drag.w0 - w;
+        const cl = clampBox(x, y, w, h);
+        L.x = cl.x; L.y = cl.y; L.w = w; L.h = h;
+        document.getElementById("logoSize").value = Math.round(w);
+      }
+      markDirty();
+      redraw();
+    }
+
+    function onPointerUp(e) {
+      if (drag) {
+        drag = null;
+        guides = [];
+        markDirty();
+        redraw();
+      }
+    }
+
+    function selectedText() {
+      return editor.texts.find((t) => t.id === selectedId) || null;
+    }
+
+    function align(mode) {
+      const t = selectedText();
+      const { w, h } = canvasSize();
+      if (mode === "reset") {
+        pushHistory();
+        const defs = defaultTexts(editor.format);
+        editor.texts.forEach((b) => {
+          const d = defs.find((x) => x.id === b.id);
+          if (d) { b.x = d.x; b.y = d.y; }
+        });
+        markDirty(); redraw(); return;
+      }
+      if (!t) { toast("Выберите текстовый блок"); return; }
+      pushHistory();
+      const m = measureBlock(ctx, t);
+      if (mode === "left") t.x = SAFE;
+      if (mode === "centerX") t.x = (w - m.w) / 2;
+      if (mode === "right") t.x = w - SAFE - m.w;
+      if (mode === "top") t.y = SAFE;
+      if (mode === "centerY") t.y = (h - m.h) / 2;
+      if (mode === "bottom") t.y = h - SAFE - m.h;
+      if (mode === "center") { t.x = (w - m.w) / 2; t.y = (h - m.h) / 2; }
+      markDirty(); redraw();
+    }
+
+    function alignAll(mode) {
+      pushHistory();
+      const { w, h } = canvasSize();
+      editor.texts.forEach((t) => {
+        if (!t.visible) return;
+        const m = measureBlock(ctx, t);
+        if (mode === "center") t.x = (w - m.w) / 2;
+        if (mode === "left") t.x = SAFE;
+      });
+      markDirty(); redraw();
+    }
+
+    function blockLabel(t) {
+      const map = { title: "Заголовок", subtitle: "Подзаголовок", price: "Цена", oldPrice: "Старая цена", contacts: "Контакты" };
+      return map[t.id] || "Текст";
+    }
+
+    function renderTextEditors() {
+      const root = document.getElementById("textBlocks");
+      root.innerHTML = "";
+      editor.texts.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "block-card" + (t.id === selectedId ? " selected" : "");
+        card.dataset.id = t.id;
+        const extra = t.extra ? `<button class="btn secondary sm" data-del="${t.id}">Удалить</button>` : "";
+        card.innerHTML =
+          `<div class="block-head"><b>${blockLabel(t)}</b>${extra}</div>` +
+          `<textarea data-k="text">${t.text.replace(/</g, "&lt;")}</textarea>` +
+          `<div class="inline" style="margin-top:8px">` +
+          `<label class="check">Размер</label>` +
+          `<input type="range" min="16" max="140" value="${t.fontSize}" data-k="fontSize" />` +
+          `<span>${t.fontSize}</span>` +
+          `<input type="color" value="${toHex(t.color)}" data-k="color" />` +
+          `</div>` +
+          `<div class="inline">` +
+          `<label class="check"><input type="checkbox" data-k="bold" ${t.bold ? "checked" : ""}/> Жирный</label>` +
+          `<label class="check"><input type="checkbox" data-k="visible" ${t.visible ? "checked" : ""}/> Показать</label>` +
+          `</div>`;
+        card.addEventListener("pointerdown", () => {
+          selectedId = t.id;
+          document.querySelectorAll(".block-card").forEach((el) => el.classList.toggle("selected", el.dataset.id === t.id));
+          syncFontSelect();
+          drawOverlay();
+        });
+        const ta = card.querySelector("textarea");
+        ta.value = t.text;
+        ta.addEventListener("focus", () => pushHistory());
+        ta.addEventListener("input", () => {
+          t.text = ta.value;
+          markDirty(); redraw();
+        });
+        const range = card.querySelector("input[type=range]");
+        const sizeLabel = range.nextElementSibling;
+        range.addEventListener("input", () => {
+          t.fontSize = Number(range.value);
+          sizeLabel.textContent = range.value;
+          markDirty(); redraw();
+        });
+        range.addEventListener("change", () => pushHistory());
+        card.querySelector("input[type=color]").addEventListener("input", (e) => {
+          t.color = e.target.value;
+          markDirty(); redraw();
+        });
+        card.querySelectorAll("input[type=checkbox]").forEach((ch) => {
+          ch.addEventListener("change", () => {
+            pushHistory();
+            t[ch.dataset.k] = ch.checked;
+            markDirty(); redraw();
+          });
+        });
+        const del = card.querySelector("[data-del]");
+        if (del) del.addEventListener("click", () => {
+          pushHistory();
+          editor.texts = editor.texts.filter((x) => x.id !== t.id);
+          if (selectedId === t.id) selectedId = editor.texts[0] ? editor.texts[0].id : null;
+          renderTextEditors();
+          markDirty(); redraw();
+        });
+        root.appendChild(card);
+      });
+    }
+
+    function toHex(c) {
+      if (!c) return "#ffffff";
+      if (c[0] === "#" && c.length >= 7) return c.slice(0, 7);
+      return "#ffffff";
+    }
+
+    function syncFontSelect() {
+      const t = selectedText();
+      const sel = document.getElementById("fontSelect");
+      sel.value = t ? t.fontFamily : "Montserrat";
+    }
+
+    function setFormat(fmt) {
+      if (editor.format === fmt) return;
+      pushHistory();
+      const oldH = editor.format === "story" ? 1920 : 1080;
+      const newH = fmt === "story" ? 1920 : 1080;
+      const k = newH / oldH;
+      editor.format = fmt;
+      editor.texts.forEach((t) => { t.y = Math.round(t.y * k); });
+      if (editor.logo) editor.logo.y = Math.round(editor.logo.y * k);
+      created = false;
+      document.querySelectorAll("#formatSeg button").forEach((b) => b.classList.toggle("active", b.dataset.format === fmt));
+      setCanvasDims();
+      markDirty(); redraw();
+    }
+
+    function applyTemplate(tpl) {
+      if (tpl.pro && !isPro()) { openModal("proLockModal"); return; }
+      pushHistory();
+      editor.format = tpl.format;
+      editor.bg = clone(tpl.bg);
+      editor.texts = clone(tpl.texts);
+      editor.decorations = clone(tpl.decorations);
+      created = false;
+      selectedId = "title";
+      document.querySelectorAll("#formatSeg button").forEach((b) => b.classList.toggle("active", b.dataset.format === tpl.format));
+      setCanvasDims();
+      renderTextEditors();
+      syncDecos();
+      track("template_selected");
+      markDirty(); redraw();
+      toast("Шаблон «" + tpl.title + "»");
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("tplGrid");
+      grid.innerHTML = "";
+      TEMPLATES.forEach((tpl) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tpl";
+        let bg = "#333";
+        if (tpl.bg.type === "color") bg = tpl.bg.value;
+        if (tpl.bg.type === "gradient") bg = "linear-gradient(135deg, " + tpl.bg.value.join(",") + ")";
+        b.innerHTML = `<div class="mini" style="background:${bg}"><span></span><span></span><span></span></div>
+          <div class="meta"><b>${tpl.title}</b>${tpl.pro ? '<span class="lock">🔒 Pro</span>' : ""}</div>`;
+        b.addEventListener("click", () => applyTemplate(tpl));
+        grid.appendChild(b);
+      });
+    }
+
+    function renderSwatches() {
+      const croot = document.getElementById("colorSwatches");
+      SOLID.forEach((col) => {
+        const b = document.createElement("button");
+        b.className = "swatch";
+        b.style.background = col;
+        b.type = "button";
+        b.title = col;
+        b.addEventListener("click", () => {
+          pushHistory();
+          editor.bg = { type: "color", value: col };
+          markDirty(); redraw();
+        });
+        croot.appendChild(b);
+      });
+      const groot = document.getElementById("gradSwatches");
+      GRADS.forEach((g) => {
+        const b = document.createElement("button");
+        b.className = "swatch";
+        b.type = "button";
+        b.style.background = "linear-gradient(135deg, " + g.join(",") + ")";
+        b.addEventListener("click", () => {
+          pushHistory();
+          editor.bg = { type: "gradient", value: g.slice() };
+          markDirty(); redraw();
+        });
+        groot.appendChild(b);
+      });
+    }
+
+    function renderFonts() {
+      const sel = document.getElementById("fontSelect");
+      FONTS.forEach((f) => {
+        const o = document.createElement("option");
+        o.value = f.id;
+        o.textContent = f.label + (f.pro ? " 🔒" : "");
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => {
+        const f = FONTS.find((x) => x.id === sel.value);
+        if (f && f.pro && !isPro()) {
+          sel.value = selectedText() ? selectedText().fontFamily : "Montserrat";
+          openModal("proLockModal");
+          return;
+        }
+        const t = selectedText();
+        if (!t) { toast("Выберите блок текста"); return; }
+        pushHistory();
+        t.fontFamily = sel.value;
+        markDirty(); redraw();
+      });
+    }
+
+    function syncDecos() {
+      document.getElementById("decSale").checked = !!editor.decorations.sale;
+      document.getElementById("decNew").checked = !!editor.decorations.neu;
+      document.getElementById("decLine").checked = !!editor.decorations.underline;
+      document.getElementById("decFrame").checked = !!editor.decorations.priceFrame;
+      document.getElementById("btnGrid").classList.toggle("active", editor.showGrid);
+      document.getElementById("btnSnap").classList.toggle("active", editor.snap);
+    }
+
+    function readImage(file, maxSide, cb, mime) {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(im.width, im.height));
+          const w = Math.round(im.width * scale), h = Math.round(im.height * scale);
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(im, 0, 0, w, h);
+          const type = mime || (file.type === "image/png" ? "image/png" : "image/jpeg");
+          cb(cv.toDataURL(type, 0.86), w, h);
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function syncChrome() {
+      stage.classList.toggle("is-draft", !created);
+      stage.classList.toggle("is-away", away);
+      document.getElementById("btnDownload").disabled = !created;
+      document.getElementById("btnDownloadBoth").disabled = !created || !isPro();
+      const chip = document.getElementById("userChip");
+      const loginBtn = document.getElementById("btnLogin");
+      if (!me) {
+        chip.textContent = "Гость";
+        chip.className = "chip guest";
+        loginBtn.textContent = "Войти";
+      } else {
+        chip.textContent = (me.username ? "@" + me.username : "ID " + me.id) + (isPro() ? " · Pro" : "");
+        chip.className = "chip" + (isPro() ? " pro" : "");
+        loginBtn.textContent = "Выйти";
+      }
+      let left = "";
+      if (me && !isPro()) left = "Осталось бесплатных: " + Math.max(0, FREE_LIMIT - (me.usedFree || 0)) + " из " + FREE_LIMIT;
+      else if (me && isPro()) left = "Pro активен до " + new Date(me.proUntil).toLocaleDateString("ru-RU");
+      else left = "3 бесплатные карточки после входа через Telegram.";
+      document.getElementById("limitHint").textContent = left;
+      document.getElementById("freeLeft").textContent = left;
+      document.getElementById("exportStatus").textContent = created
+        ? "Карточка создана. Можно скачать PNG без водяных знаков."
+        : "Карточка в режиме черновика. Нажмите «Создать карточку», чтобы получить чистый PNG.";
+    }
+
+    async function api(path, opts) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, (opts && opts.headers) || {});
+      if (sessionToken) headers.Authorization = "Bearer " + sessionToken;
+      const res = await fetch(API + path, Object.assign({ headers }, opts || {}));
+      let body = {};
+      try { body = await res.json(); } catch (e) {}
+      return { status: res.status, body };
+    }
+
+    async function loadMe() {
+      if (!sessionToken) { me = null; syncChrome(); return; }
+      try {
+        const r = await api("/api/me", { method: "GET" });
+        if (r.status === 200 && (r.body.id || r.body.ok)) {
+          me = {
+            id: r.body.id,
+            username: r.body.username || "",
+            usedFree: r.body.usedFree || 0,
+            proUntil: r.body.proUntil || 0,
+            proActive: !!r.body.proActive
+          };
+        } else {
+          sessionToken = "";
+          localStorage.removeItem(LS_SESSION);
+          me = null;
+        }
+      } catch (e) { /* offline */ }
+      syncChrome();
+    }
+
+    async function startLogin() {
+      const wait = document.getElementById("loginWait");
+      const wrap = document.getElementById("loginLinkWrap");
+      wait.textContent = "Создаём ссылку…";
+      try {
+        const r = await api("/api/auth/start", { method: "POST" });
+        if (!r.body || !r.body.token) { wait.textContent = "Не удалось начать вход. Попробуйте ещё раз."; return; }
+        const token = r.body.token;
+        const deep = r.body.deepLink;
+        document.getElementById("loginLink").href = deep;
+        wrap.hidden = false;
+        wait.textContent = "Откройте Telegram, нажмите Start и вернитесь сюда…";
+        const opened = window.open(deep, "_blank");
+        if (!opened) wait.textContent = "Разрешите всплывающие окна или откройте ссылку ниже.";
+        if (pollTimer) clearInterval(pollTimer);
+        const deadline = Date.now() + 5 * 60 * 1000;
+        pollTimer = setInterval(async () => {
+          if (Date.now() > deadline) {
+            clearInterval(pollTimer);
+            wait.textContent = "Время истекло. Нажмите вход ещё раз.";
+            return;
+          }
+          try {
+            const c = await fetch(API + "/api/auth/check?token=" + encodeURIComponent(token));
+            const body = await c.json();
+            if (body && body.sessionToken) {
+              clearInterval(pollTimer);
+              sessionToken = body.sessionToken;
+              localStorage.setItem(LS_SESSION, sessionToken);
+              me = body.me;
+              wait.textContent = "Готово! Вы вошли.";
+              syncChrome();
+              setTimeout(() => closeModal("loginModal"), 600);
+              toast("Вход выполнен");
+            }
+          } catch (e) {}
+        }, 2500);
+      } catch (e) {
+        wait.textContent = "Сеть недоступна. Проверьте соединение.";
+      }
+    }
+
+    function needLogin() {
+      if (me && sessionToken) return false;
+      openModal("loginModal");
+      return true;
+    }
+
+    async function createCard() {
+      if (created) { toast("Карточка уже создана — скачайте PNG или измените макет"); return; }
+      if (needLogin()) return;
+      try {
+        const r = await api("/api/consume-free", { method: "POST" });
+        if (r.status === 403 || (r.body && r.body.error === "limit")) {
+          if (r.body.me) me = r.body.me;
+          track("limit_reached");
+          openModal("paywallModal");
+          syncChrome();
+          return;
+        }
+        if (r.status === 401) {
+          sessionToken = ""; me = null;
+          localStorage.removeItem(LS_SESSION);
+          openModal("loginModal");
+          return;
+        }
+        if (!r.body || r.body.ok === false) {
+          toast("Не удалось создать карточку");
+          return;
+        }
+        if (r.body.me) me = r.body.me;
+        created = true;
+        track("create_card");
+        syncChrome();
+        redraw();
+        toast("Карточка создана");
+      } catch (e) {
+        toast("Ошибка сети");
+      }
+    }
+
+    function exportPng(fmt) {
+      const prev = editor.format;
+      if (fmt && fmt !== editor.format) {
+        const oldH = prev === "story" ? 1920 : 1080;
+        const newH = fmt === "story" ? 1920 : 1080;
+        const k = newH / oldH;
+        editor.format = fmt;
+        editor.texts.forEach((t) => { t.y = Math.round(t.y * k); });
+        if (editor.logo) editor.logo.y = Math.round(editor.logo.y * k);
+      }
+      const { w, h } = canvasSize();
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      drawCard(cv.getContext("2d"), w, h);
+      const url = cv.toDataURL("image/png");
+      if (fmt && fmt !== prev) {
+        const k2 = (prev === "story" ? 1920 : 1080) / (fmt === "story" ? 1920 : 1080);
+        editor.format = prev;
+        editor.texts.forEach((t) => { t.y = Math.round(t.y * k2); });
+        if (editor.logo) editor.logo.y = Math.round(editor.logo.y * k2);
+      }
+      return { url, name: "card-" + (fmt || editor.format) + ".png" };
+    }
+
+    function downloadFiles(files) {
+      track("download_png");
+      if (isIOS()) {
+        const box = document.getElementById("iosShots");
+        box.innerHTML = "";
+        files.forEach((f) => {
+          const img = document.createElement("img");
+          img.className = "ios-shot";
+          img.src = f.url;
+          img.alt = f.name;
+          box.appendChild(img);
+        });
+        openModal("iosModal");
+        return;
+      }
+      files.forEach((f, i) => {
+        setTimeout(() => {
+          const a = document.createElement("a");
+          a.href = f.url;
+          a.download = f.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }, i * 400);
+      });
+    }
+
+    function formatCode(v) {
+      const s = v.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12).toUpperCase();
+      return s.match(/.{1,4}/g) ? s.match(/.{1,4}/g).join("-") : s;
+    }
+
+    async function redeem(fromId, msgId) {
+      if (needLogin()) return;
+      const input = document.getElementById(fromId);
+      const msg = document.getElementById(msgId);
+      const code = input.value.trim().toUpperCase();
+      if (!code) { msg.textContent = "Неверный код"; return; }
+      try {
+        const r = await api("/api/redeem-code", { method: "POST", body: JSON.stringify({ code }) });
+        if (r.body && r.body.ok) {
+          me = r.body.me;
+          msg.textContent = "Pro активирован";
+          track("pro_activated");
+          syncChrome();
+          toast("Pro на 30 дней");
+          closeModal("paywallModal");
+          return;
+        }
+        if (r.body && r.body.error === "used") msg.textContent = "Код уже использован";
+        else msg.textContent = "Неверный код";
+      } catch (e) {
+        msg.textContent = "Неверный код";
+      }
+    }
+
+    function bind() {
+      document.getElementById("tabs").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-tab]");
+        if (!b) return;
+        document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === b.dataset.tab));
+      });
+      document.getElementById("formatSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-format]");
+        if (b) setFormat(b.dataset.format);
+      });
+      document.getElementById("btnUndo").onclick = undo;
+      document.getElementById("btnRedo").onclick = redo;
+      document.getElementById("btnGrid").onclick = () => {
+        editor.showGrid = !editor.showGrid;
+        syncDecos(); redraw();
+      };
+      document.getElementById("btnSnap").onclick = () => {
+        editor.snap = !editor.snap;
+        syncDecos();
+      };
+      document.querySelectorAll("[data-align]").forEach((b) => b.addEventListener("click", () => align(b.dataset.align)));
+      document.getElementById("alignAllCenter").onclick = () => alignAll("center");
+      document.getElementById("alignAllLeft").onclick = () => alignAll("left");
+      document.getElementById("btnAddText").onclick = () => {
+        pushHistory();
+        const { w, h } = canvasSize();
+        editor.texts.push({
+          id: uid("t"),
+          text: "Новый текст",
+          x: SAFE,
+          y: Math.round(h * 0.45),
+          fontSize: 36,
+          color: "#ffffff",
+          bold: false,
+          visible: true,
+          fontFamily: "Montserrat",
+          extra: true
+        });
+        selectedId = editor.texts[editor.texts.length - 1].id;
+        renderTextEditors();
+        markDirty(); redraw();
+      };
+      ["decSale", "decNew", "decLine"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          pushHistory();
+          const map = { decSale: "sale", decNew: "neu", decLine: "underline" };
+          editor.decorations[map[id]] = e.target.checked;
+          markDirty(); redraw();
+        });
+      });
+      document.getElementById("decFrame").addEventListener("change", (e) => {
+        if (e.target.checked && !isPro()) {
+          e.target.checked = false;
+          openModal("proLockModal");
+          return;
+        }
+        pushHistory();
+        editor.decorations.priceFrame = e.target.checked;
+        markDirty(); redraw();
+      });
+      document.getElementById("bgFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        readImage(f, 1600, (url) => {
+          pushHistory();
+          editor.bg = { type: "image", value: url };
+          markDirty(); redraw();
+        });
+      });
+      document.getElementById("btnClearBg").onclick = () => {
+        pushHistory();
+        editor.bg = { type: "gradient", value: GRADS[0].slice() };
+        markDirty(); redraw();
+      };
+      document.getElementById("logoFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        readImage(f, 1080, (url, w, h) => {
+          pushHistory();
+          const maxW = 280;
+          const nw = maxW, nh = Math.round(maxW * (h / w));
+          editor.logo = { src: url, x: 80, y: 400, w: nw, h: nh };
+          selectedId = "logo";
+          document.getElementById("logoSize").value = nw;
+          markDirty(); redraw();
+        });
+      });
+      document.getElementById("btnDelLogo").onclick = () => {
+        if (!editor.logo) return;
+        pushHistory();
+        editor.logo = null;
+        if (selectedId === "logo") selectedId = "title";
+        markDirty(); redraw();
+      };
+      document.getElementById("logoSize").addEventListener("input", (e) => {
+        if (!editor.logo) return;
+        const w = Number(e.target.value);
+        const ratio = editor.logo.h / editor.logo.w;
+        editor.logo.w = w;
+        editor.logo.h = w * ratio;
+        markDirty(); redraw();
+      });
+      document.getElementById("btnCreate").onclick = createCard;
+      document.getElementById("btnDownload").onclick = () => {
+        if (!created) return;
+        if (needLogin()) return;
+        downloadFiles([exportPng(editor.format)]);
+      };
+      document.getElementById("btnDownloadBoth").onclick = () => {
+        if (!created || !isPro()) { openModal("proLockModal"); return; }
+        downloadFiles([exportPng("square"), exportPng("story")]);
+      };
+      document.getElementById("btnLogin").onclick = () => {
+        if (me) {
+          sessionToken = ""; me = null;
+          localStorage.removeItem(LS_SESSION);
+          syncChrome();
+          toast("Вы вышли");
+          return;
+        }
+        openModal("loginModal");
+      };
+      document.getElementById("btnTgStart").onclick = startLogin;
+      document.getElementById("btnLoginClose").onclick = () => closeModal("loginModal");
+      document.getElementById("btnPayClose").onclick = () => closeModal("paywallModal");
+      document.getElementById("btnLockClose").onclick = () => closeModal("proLockModal");
+      document.getElementById("btnIosClose").onclick = () => closeModal("iosModal");
+      document.getElementById("btnRedeem").onclick = () => redeem("proCode", "codeMsg");
+      document.getElementById("btnRedeem2").onclick = () => redeem("proCode2", "codeMsg2");
+      ["proCode", "proCode2"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          const s = e.target.selectionStart;
+          e.target.value = formatCode(e.target.value);
+        });
+      });
+      ["btnBuy", "btnBuy2", "btnBuy3"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => track("click_buy"));
+      });
+      cOver.addEventListener("pointerdown", onPointerDown);
+      cOver.addEventListener("pointermove", onPointerMove);
+      cOver.addEventListener("pointerup", onPointerUp);
+      cOver.addEventListener("pointercancel", onPointerUp);
+      stage.addEventListener("contextmenu", (e) => e.preventDefault());
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Alt") altOff = true;
+        const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          if (e.shiftKey) redo(); else undo();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+        if (typing) return;
+        const t = selectedText();
+        if (!t) return;
+        const step = e.shiftKey ? 10 : 1;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+          e.preventDefault();
+          if (!drag) pushHistory();
+          if (e.key === "ArrowLeft") t.x -= step;
+          if (e.key === "ArrowRight") t.x += step;
+          if (e.key === "ArrowUp") t.y -= step;
+          if (e.key === "ArrowDown") t.y += step;
+          const m = measureBlock(ctx, t);
+          const cl = clampBox(t.x, t.y, m.w, m.h);
+          t.x = cl.x; t.y = cl.y;
+          markDirty(); redraw();
+        }
+      });
+      window.addEventListener("keyup", (e) => { if (e.key === "Alt") altOff = false; });
+      document.addEventListener("visibilitychange", () => {
+        away = document.hidden;
+        syncChrome();
+      });
+      window.addEventListener("blur", () => { away = true; syncChrome(); });
+      window.addEventListener("focus", () => { away = document.hidden; syncChrome(); });
+    }
+
+    function init() {
+      loadDraft();
+      setCanvasDims();
+      renderTemplates();
+      renderSwatches();
+      renderFonts();
+      renderTextEditors();
+      syncDecos();
+      bind();
+      updateUndo();
+      document.fonts.ready.then(() => redraw());
+      redraw();
+      syncChrome();
+      loadMe();
+    }
+
+    init();
+  })();
+  </script>
 </body>
 </html>
